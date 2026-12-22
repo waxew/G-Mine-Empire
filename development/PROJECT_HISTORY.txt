@@ -38,3 +38,5 @@
 2026-12-22 | v0.8.6 adds four selectable specialists, progression unlocks, persistent selection, visible lead character and five new model assertions. Bonuses use integer resource rounding. Remaining four characters and professional art pending. CI not verified.
 
 2026-12-22 | Build #79 v0.8.6 succeeded. v0.8.7 adds deterministic discovery every 20 manual digs, crystals, relics, crafting up to five tool upgrades, save fields and UI. Five additional assertions authored; new CI pending. Prototype discovery is repetitive and will require interactive exploration and balancing.
+
+2026-12-22 | Build #85 v0.8.7 succeeded. v0.8.8 adds three selectable expedition routes with deterministic rewards, drill/zone gates, persistent discovery count, duplicate protection, bilingual dialogs and five new assertions. Every fifth discovery grants a relic independently of crystal spending. Still a menu-based prototype, no spatial cave gameplay. CI pending.
