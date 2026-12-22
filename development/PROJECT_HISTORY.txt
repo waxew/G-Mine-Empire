@@ -28,3 +28,5 @@
 2026-12-22 | Build #52 succeeded, 52 core checks, APK uploaded. v0.8.1 adds zone-specific cached sky gradients, vector excavator and material animation, 20fps target and focus-aware redraw scheduling. Worker sprites capped at four for readability; gameplay worker count unchanged. Device visual and performance measurements pending.
 
 2026-12-22 | User deferred signing setup and requested remaining development. v0.8.2 adds native progress bars for daily and permanent goals and temporary coin/gem reward feedback. Stable signing infrastructure retained; secrets and update installation tests pending. UI/device tests and CI pending.
+
+2026-12-22 | User rejected amateur visuals, clutter and weak engagement. v0.8.3 begins UX reset: fixed bottom navigation, weighted mine viewport, separate scrollable secondary pages, language moved into settings, compact resource header and diagnostics moved to equipment. Art redesign and engaging gameplay remain pending; no claim of device validation.
