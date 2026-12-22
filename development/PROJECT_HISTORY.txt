@@ -46,3 +46,5 @@
 2026-12-22 | v0.9.0 rotating UTC daily events for digs, expeditions and sales; progress and one-time rewards persisted, seven assertions authored. Previous build #98 passed 76 checks. Events are objective-based, no meteor animation or distinct event map yet. Offline sales count toward resume day; clock forward manipulation not secured. CI pending.
 
 2026-12-22 | Build #104 failed sale event assertion. Fixed manual sale event accounting and event refresh in tick. Also corrected English navigation labels (six tabs). v0.9.1 adds original voxel ore-block launcher icon, block-style controls, green/gold palette and resource HUD. No professional logo/splash or device visual QA yet. CI pending.
+
+2026-12-22 | Build #109 v0.9.1 succeeded. v0.9.2 adds GameAudio with synthesized mining, action and reward tones, throttled dig feedback, system haptics, independent persistent toggles and lifecycle release. No external audio assets, soundtrack or device audio testing. CI pending.
