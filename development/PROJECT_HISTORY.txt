@@ -8,3 +8,5 @@
 2026-12-22 | تصمیم کاربر: انتشار در کافه بازار، پرداخت و به روزرسانی بر اساس بازار. سند BAZAAR_RELEASE.md اضافه شد؛ SDK رسمی Poolakey انتخاب اولیه، شناسه محصولات پیشنهادی، الزامات امضا و مهاجرت و اعتبارسنجی. اتصال واقعی و تست هنوز انجام نشده.
 
 2026-12-22 | CI #4 failed: Java 17 restricted identifier yield. Renamed method and callers to miningYield. Rebuild pending.
+
+2026-12-22 | P0 stabilization: run #7 core passed, SDK and Gradle passed, Android compile and assembleDebug passed; lint failed WrongConstant with 12 warnings. Replaced numeric layout constants in MainActivity and added always-upload lint reports. Lint remains mandatory. New build pending; device test not performed.
