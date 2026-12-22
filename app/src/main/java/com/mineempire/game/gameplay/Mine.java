@@ -38,9 +38,12 @@ public final class Mine {
  public long transit=0, shaft=0;
  public int elevators=1,rightWorkers=1,rightLevel=1;
  public long rightOre=0,rightShaft=0;
+ public int rightHalfCarry=0;
+ /** نرخ دقیق در واحد نیم سنگ؛ باقیمانده در ذخیره بازی حفظ می شود. */
+ public long rightRateTwice(){return rightUnlocked()?3L*rightWorkers*rightLevel*RATES[zone]*(extractionManager?2:1):0;}
  public static final long RIGHT_UNLOCK_COST=6250;
  public boolean rightUnlocked(){return elevators==2;}
- public long rightRate(){return rightUnlocked()?(3L*rightWorkers*rightLevel*RATES[zone]*(extractionManager?2:1)+1)/2:0;}
+ public long rightRate(){return (rightRateTwice()+1)/2;}
  public long rightWorkerCost(){return (long)Math.ceil(150*Math.pow(1.55,rightWorkers));}
  public boolean hireRight(long now){tick(now);if(!rightUnlocked()||rightWorkers>=20||coins<rightWorkerCost())return false;coins-=rightWorkerCost();rightWorkers++;return true;}
  public long rightLevelCost(){return (long)Math.ceil(100*Math.pow(1.55,rightLevel-1));}
@@ -93,7 +96,8 @@ public final class Mine {
    long lifted=Math.min(shaft,Math.min(transportCapacity,1000000-transit));shaft-=lifted;transit+=lifted;
    long hauled=Math.min(ore,Math.min(transportCapacity,1000000-shaft));ore-=hauled;shaft+=hauled;
    if(rightUnlocked()){
-    rightOre=Math.min(1000000,rightOre+rightRate()*(at+1000<=boostUntil?2:1));
+    long halfUnits=rightRateTwice()*(at+1000<=boostUntil?2:1)+rightHalfCarry;
+    rightOre=Math.min(1000000,rightOre+halfUnits/2);rightHalfCarry=(int)(halfUnits%2);
     long rightLift=Math.min(rightShaft,Math.min(transportCapacity,1000000-transit));rightShaft-=rightLift;transit+=rightLift;
     long rightHaul=Math.min(rightOre,Math.min(transportCapacity,1000000-rightShaft));rightOre-=rightHaul;rightShaft+=rightHaul;
    }
