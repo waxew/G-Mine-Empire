@@ -5,6 +5,9 @@ public final class Mine {
  public int level=1,workers=0,zone=0,gems=5,transport=1,plant=1;
  public boolean fa=true;
  public int drill=1;
+ public int character=0;
+ public int unlockedCharacters(){return 1|(level>=3?2:0)|(drill>=3?4:0)|(zone>=2?8:0);}
+ public boolean selectCharacter(int id){if(id<0||id>3||(unlockedCharacters()&(1<<id))==0)return false;character=id;return true;}
  public static final int MAX_DRILL=10;
  public boolean manager=false;
  public boolean extractionManager=false, logisticsManager=false, processingManager=false;
@@ -23,12 +26,12 @@ public final class Mine {
  public static int lastZone(){return RATES.length-1;}
  public long drillCost(){return 150L*drill*drill;}
  public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
- public long transportRate(){return transport*10L*(logisticsManager?2:1);}
- public long processingRate(){return plant*10L*(logisticsManager?2:1)*(processingManager?2:1);}
+ public long transportRate(){return transport*10L*(logisticsManager?2:1)*(character==1?125:100)/100;}
+ public long processingRate(){return plant*10L*(logisticsManager?2:1)*(processingManager?2:1)*(character==3?125:100)/100;}
  /** گلوگاه ظرفیت اسمی تولید خودکار؛ 0 استخراج، 1 حمل، 2 فرآوری. */
  public int bottleneck(){long r=rate();return r<=transportRate()&&r<=processingRate()?0:transportRate()<=processingRate()?1:2;}
  public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
- public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1);}
+ public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1)*(character==2?150:character==0?120:100)/100;}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
  public long workerCost(){return (long)Math.ceil(60*Math.pow(1.55,workers));}
  public long nextCost(){return zone<lastZone()?PRICES[zone+1]:0;}
