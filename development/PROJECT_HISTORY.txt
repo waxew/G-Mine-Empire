@@ -52,3 +52,5 @@
 2026-12-22 | v0.9.3 adds BazaarCatalog and disabled paid pack UI, five catalog assertions and core test compilation. No SDK, transaction verification, real prices or purchase execution yet. CI pending.
 
 2026-12-22 | Poolakey 2.3.0 dependency and AndroidX enabled; run #121 failed due to missing AndroidX, run #122 succeeded. Inspected official tagged SDK source for Payment, PaymentConfiguration, SecurityCheck and ConnectionCallback. Added isolated BazaarPaymentManager connection lifecycle with RSA configuration and stale callback guard. Not wired to Activity; no key, purchase, price query, durable ledger or server verification yet. New compilation pending.
+
+2026-12-22 | Added SaveStore grantVerifiedPurchase: known SKU, nonempty bounded token, SHA-256 token marker, duplicate and SKU conflict checks, overflow guard, synchronous combined save, rollback attempt on storage failure. Main-thread only; caller must independently verify purchase. No consumption or UI wiring yet; local storage is not a server ledger and disk failure recovery is not guaranteed. Run #124 was in progress at inspection. Android integration tests pending.
