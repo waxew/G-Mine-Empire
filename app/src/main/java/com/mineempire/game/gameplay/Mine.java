@@ -68,7 +68,7 @@ public final class Mine {
  public long transportRate(){return transport*10L*(logisticsManager?2:1)*(character==1?125:100)/100;}
  public long processingRate(){return plant*10L*(logisticsManager?2:1)*(processingManager?2:1)*(character==3?125:100)/100;}
  /** گلوگاه ظرفیت اسمی تولید خودکار؛ 0 استخراج، 1 حمل، 2 فرآوری. */
- public int bottleneck(){long r=rate();return r<=transportRate()&&r<=processingRate()?0:transportRate()<=processingRate()?1:2;}
+ public int bottleneck(){long left=rate(), right=rightRate(), capacity=transportRate();long delivered=Math.min(left,capacity)+Math.min(right,capacity);if(processingRate()<delivered)return 2;if(left>capacity||right>capacity)return 1;return 0;}
  public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
  public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1)*(character==2?150:character==0?120:100)/100*(100+craftedTools*10)/100;}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
