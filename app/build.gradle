@@ -21,4 +21,9 @@ android { namespace 'com.mineempire.game'; compileSdk 35
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-dependencies { implementation 'com.github.cafebazaar.Poolakey:poolakey:2.3.0' }
+// اتصال آزمایشی SDK؛ نمایش تبلیغات تا اعتبارسنجی App ID خاموش است.
+dependencies {
+    implementation 'com.github.cafebazaar.Poolakey:poolakey:2.3.0'
+    implementation 'ir.tapsell:tapsell:1.4.0'
+    implementation 'ir.tapsell.mediation.adapter:legacy:1.4.0'
+}
