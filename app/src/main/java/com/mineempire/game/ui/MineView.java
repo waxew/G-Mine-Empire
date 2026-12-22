@@ -53,8 +53,16 @@ final class MineView extends View {
    block(c,306,y-54,9,54,4,0xffa67d4e);
    block(c,55,y-47,10,12,4,0xffffbf58);
   }
-  block(c,164,151,28,257,8,0xff4c5961);
-  for(int y=163;y<409;y+=15)rect(c,168,y,19,3,0xffa3aeb1);
+  block(c,164,105,28,303,8,0xff4c5961);
+  for(int y=115;y<409;y+=15)rect(c,168,y,19,3,0xffa3aeb1);
+  block(c,278,62,64,46,9,0xffb88a51);block(c,273,55,74,10,9,0xffa54d36);
+  rect(c,289,78,40,25,0xff49382d);p.setColor(0xffffdf91);p.setTextSize(10);c.drawText("MARKET",286,72,p);
+  rect(c,185,109,145,3,0xffaeb9bf);
+ }
+ private void cart(Canvas c,float x,float y,boolean loaded){
+  block(c,x,y-18,30,15,7,0xffc58a40);
+  if(loaded)for(int i=0;i<3;i++)block(c,x+3+i*8,y-25,7,8,3,ORE[mine.zone]);
+  rect(c,x+3,y-3,6,6,0xff141e27);rect(c,x+22,y-3,6,6,0xff141e27);
  }
  private void character(Canvas c,float x,float y,int id,float phase){
   int i=id%4;float swing=(float)Math.sin(phase)*3;
@@ -75,11 +83,33 @@ final class MineView extends View {
   c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
   c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
   c.drawBitmap(backdrop,0,0,p);
-  for(int i=0;i<Math.min(4,Math.max(1,mine.workers));i++)character(c,85+(i%2)*145,215+(i/2)*94,i==0?mine.character:(mine.character+i)%4,t*5+i);
-  float cart=65+(mine.workers>0?Math.abs((t%8)-4)*48:0);
-  block(c,cart,379,34,18,8,0xffc58a40);
-  for(int i=0;i<3;i++)block(c,cart+3+i*9,372,8,8,4,ORE[mine.zone]);
-  rect(c,cart+4,397,7,7,0xff141e27);rect(c,cart+24,397,7,7,0xff141e27);
+  int crews=Math.min(3,mine.workers);
+  character(c,85,215,mine.character,t*5);
+  for(int i=0;i<crews;i++){
+   float y=215+i*94;
+   float origin=i%2==0?85:245;
+   if(i>0)character(c,origin,y,(mine.character+i)%4,t*5+i);
+   // ارابه پر از محل استخراج به شفت می رود و خالی برمی گردد.
+   float phase=(t+i*2.7f)%10f;
+   float f=phase<5?phase/5f:(10-phase)/5f;
+   float x=origin+(174-origin)*f-15;
+   cart(c,x,y-3,phase<5);
+  }
+  if(crews>0){
+   // کارگر مستقل بالابر، بار را از شفت به سطح منتقل می کند.
+   float cycle=t%12f;
+   float bottom=215+(crews-1)*94;
+   float liftY=cycle<6?bottom+(108-bottom)*cycle/6f:108+(bottom-108)*(cycle-6)/6f;
+   block(c,158,liftY,35,6,5,0xff8a969d);
+   character(c,178,liftY, (mine.character+1)%4,t*3);
+   if(cycle<6)block(c,160,liftY-13,12,10,4,ORE[mine.zone]);
+   // انتقال دهنده سطحی: مسیر یک طرفه بار تا بازار و بازگشت خالی.
+   float delivery=(t+6)%12f;
+   float progress=delivery<6?delivery/6f:(12-delivery)/6f;
+   float surfaceX=191+progress*111;
+   cart(c,surfaceX-12,106,delivery<6);
+   character(c,surfaceX-20,106,(mine.character+2)%4,t*6);
+  }
   if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,85+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
   c.restore();
   if(isShown()&&hasWindowFocus()&&(mine.workers>0||now-hitAt<550))postInvalidateDelayed(50);
