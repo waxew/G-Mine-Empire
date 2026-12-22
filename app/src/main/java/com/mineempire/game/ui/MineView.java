@@ -10,7 +10,7 @@ final class MineView extends View {
  private final Paint p=new Paint();
  private final Path path=new Path();
  private Bitmap backdrop;
- private int cachedZone=-1,cachedFloors=-1,cachedLifts=-1;
+ private int cachedZone=-1,cachedFloors=-1,cachedLifts=-1,cachedRightFloors=-1;
  private long hitAt=-1000;
  private static final int[] ORE={0xffdb8950,0xffc9e0ee,0xffffce4d,0xffc3a9ed,0xff58e4ed};
  private static final int[] GROUND={0xff64884b,0xff7897a4,0xffb49a54,0xff786b9c,0xff438b91};
@@ -30,7 +30,7 @@ final class MineView extends View {
  }
  private void buildBackdrop(){
   if(backdrop==null)backdrop=Bitmap.createBitmap(360,440,Bitmap.Config.ARGB_8888);
-  Canvas c=new Canvas(backdrop);int z=mine.zone;cachedZone=z;cachedFloors=mine.floors();cachedLifts=mine.elevators;
+  Canvas c=new Canvas(backdrop);int z=mine.zone;cachedZone=z;cachedFloors=mine.floors();cachedLifts=mine.elevators;cachedRightFloors=Math.min(3,1+mine.rightWorkers/3);
   c.drawColor(0xff172c3c);
   rect(c,0,0,360,104,0xff35576b);
   rect(c,275,19,30,30,0xfff7d58c);
@@ -43,22 +43,30 @@ final class MineView extends View {
    block(c,x,y,36,32,5,Color.rgb(tone,tone-12,tone-16));
    if((row*7+col*3)%11==0)rect(c,x+10,y+9,9,8,ORE[z]);
   }
-  for(int level=0;level<3;level++){
-   int y=218+level*94;
-   rect(c,100,y-57,242,57,level<cachedFloors?0xff20232c:0xff44353a);
-   block(c,100,y,242,14,8,0xff96734c);
-   for(int i=0;i<7;i++)rect(c,105+i*33,y-4,5,9,0xffb99562);
-   rect(c,100,y-6,240,3,0xffaeb9bf);
-   block(c,105,y-54,9,54,4,0xffa67d4e);
-   block(c,306,y-54,9,54,4,0xffa67d4e);
-   block(c,120,y-47,10,12,4,0xffffbf58);
-   if(level<cachedFloors){block(c,110,y-20,24,16,5,0xffb48a51);for(int j=0;j<4;j++)block(c,320+(j%2)*10,y-40+(j/2)*15,9,10,3,ORE[z]);}
-   p.setColor(0xffe6d6bc);p.setTextSize(11);c.drawText(Integer.toString(level+1),143,y-43,p);
+  for(int side=0;side<2;side++){
+   boolean active=side==0||mine.rightUnlocked();
+   int x=side==0?8:310;
+   rect(c,x,105,42,303,0xff17232d);
+   rect(c,x+3,105,3,303,0xff71818a);rect(c,x+36,105,3,303,0xff71818a);
+   block(c,x,66,36,39,4,active?0xff647d88:0xff41434b);
+   for(int floor=0;floor<3;floor++){
+    int y=218+floor*94, start=side==0?51:188;
+    int floors=side==0?mine.floors():Math.min(3,1+mine.rightWorkers/3);
+    boolean open=active&&floor<floors;
+    rect(c,start,y-57,120,57,open?0xff20232c:0xff44353a);
+    block(c,start,y,116,14,4,0xff96734c);
+    if(open){
+     rect(c,start,y-6,120,3,0xffaeb9bf);
+     for(int j=0;j<4;j++)rect(c,start+8+j*30,y-4,5,9,0xffb99562);
+     int face=side==0?154:190;
+     for(int j=0;j<(side==0?3:6);j++)block(c,face+(j%2)*6,y-49+(j/2)*13,6,9,2,side==0?ORE[z]:0xff73e0df);
+    }
+    p.setColor(0xffe6d6bc);p.setTextSize(10);c.drawText((side==0?"L":"R")+(floor+1),start+5,y-43,p);
+   }
   }
-  for(int i=0;i<2;i++){int x=8+i*46;rect(c,x,105,42,303,0xff17232d);rect(c,x+3,105,3,303,0xff71818a);rect(c,x+36,105,3,303,0xff71818a);block(c,x,66,40,39,4,0xff647d88);if(i>=cachedLifts){rect(c,x+7,120,28,25,0xff3d4650);p.setColor(0xffd5bd85);p.setTextSize(18);c.drawText("+",x+15,139,p);}}
-  block(c,278,62,64,46,9,0xffb88a51);block(c,273,55,74,10,9,0xffa54d36);
-  rect(c,289,78,40,25,0xff49382d);p.setColor(0xffffdf91);p.setTextSize(10);c.drawText("MARKET",286,72,p);
-  rect(c,96,109,234,3,0xffaeb9bf);
+  block(c,143,62,69,46,5,0xffb88a51);block(c,138,55,79,10,5,0xffa54d36);
+  rect(c,164,78,27,25,0xff49382d);p.setColor(0xffffdf91);p.setTextSize(10);c.drawText("MARKET",155,72,p);
+  rect(c,48,109,264,3,0xffaeb9bf);
  }
  private void cart(Canvas c,float x,float y,boolean loaded){
   block(c,x,y-18,30,15,7,0xffc58a40);
@@ -80,40 +88,43 @@ final class MineView extends View {
  }
  @Override protected void onDraw(Canvas c){
   super.onDraw(c);long now=SystemClock.uptimeMillis();float t=(now%60000)/1000f;
-  if(backdrop==null||cachedZone!=mine.zone||cachedFloors!=mine.floors()||cachedLifts!=mine.elevators)buildBackdrop();
+  if(backdrop==null||cachedZone!=mine.zone||cachedFloors!=mine.floors()||cachedLifts!=mine.elevators||cachedRightFloors!=Math.min(3,1+mine.rightWorkers/3))buildBackdrop();
   c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
   c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
   c.drawBitmap(backdrop,0,0,p);
-  int crews=mine.floors();
-
-  for(int i=0;i<crews;i++){
-   float y=215+i*94;
-   float origin=290;
-   character(c,origin,y,(mine.character+i)%4,t*5+i);
-   // ارابه پر از محل استخراج به شفت می رود و خالی برمی گردد.
-   float phase=(t+i*2.7f)%10f;
-   float f=phase<5?phase/5f:(10-phase)/5f;
-   float x=origin+(118-origin)*f-15;
-   cart(c,x,y-3,phase<5&&mine.ore>0);character(c,x+39,y-3,(mine.character+i+1)%4,t*6);
-  }
-  if(crews>0){
-   // کارگر مستقل بالابر، بار را از شفت به سطح منتقل می کند.
-   float cycle=t%12f;
-   float bottom=215+(crews-1)*94;
+  for(int side=0;side<2;side++){
+   if(side==1&&!mine.rightUnlocked())continue;
+   int floors=side==0?mine.floors():Math.min(3,1+mine.rightWorkers/3);
+   int workers=side==0?mine.workers:mine.rightWorkers;
+   long ore=side==0?mine.ore:mine.rightOre, shaft=side==0?mine.shaft:mine.rightShaft;
+   for(int i=0;i<floors;i++){
+    float y=215+i*94, origin=side==0?136:224, end=side==0?55:305;
+    c.save();if(side==1)c.scale(-1,1,origin,y);
+    character(c,origin,y,(mine.character+i+side)%4,t*5+i);c.restore();
+    if(workers>0||ore>0){
+     float phase=(t+i*2.7f+side*2)%10f;
+     float f=phase<5?phase/5f:(10-phase)/5f;
+     float x=origin+(end-origin)*f;
+     c.save();c.translate(x,y);if(side==1)c.scale(-1,1);
+     c.scale(.72f,.72f);cart(c,-15,-3,phase<5&&ore>0);character(c,20,-3,(mine.character+i+1)%4,t*6);c.restore();
+    }
+   }
+   float cycle=(t+side*6)%12f,bottom=215+(floors-1)*94;
    float liftY=cycle<6?bottom+(108-bottom)*cycle/6f:108+(bottom-108)*(cycle-6)/6f;
-   block(c,10,liftY,36,6,4,0xff8a969d);
-   character(c,27,liftY, (mine.character+1)%4,t*3);
-   if(cycle<6&&mine.shaft>0)block(c,10,liftY-13,12,10,4,ORE[mine.zone]);
-   if(mine.elevators==2){float second=bottom+108-liftY;block(c,56,second,36,6,4,0xff8a969d);character(c,73,second,(mine.character+3)%4,t*3);if(cycle>=6&&mine.shaft>0)block(c,56,second-13,10,10,4,ORE[mine.zone]);}
-   // انتقال دهنده سطحی: مسیر یک طرفه بار تا بازار و بازگشت خالی.
-   float delivery=(t+6)%12f;
-   float progress=delivery<6?delivery/6f:(12-delivery)/6f;
-   float surfaceX=105+progress*197;
-   cart(c,surfaceX-12,106,delivery<6&&(mine.transit>0||mine.processed>0));
-   character(c,surfaceX-20,106,(mine.character+2)%4,t*6);
+   float lx=side==0?10:312;
+   block(c,lx,liftY,34,6,3,0xff8a969d);
+   c.save();c.translate(lx+17,liftY);c.scale(.7f,.7f);character(c,0,0,(mine.character+side+1)%4,t*3);c.restore();
+   if(cycle<6&&shaft>0)block(c,lx,liftY-13,10,10,3,ORE[mine.zone]);
+   float delivery=(t+6+side*3)%12f, progress=delivery<6?delivery/6f:(12-delivery)/6f;
+   float surfaceX=side==0?48+progress*85:312-progress*85;
+   c.save();c.translate(surfaceX,106);if(side==1)c.scale(-1,1);c.scale(.7f,.7f);
+   cart(c,-12,0,delivery<6&&(mine.transit>0||mine.processed>0));character(c,-20,0,(mine.character+2)%4,t*6);c.restore();
   }
-  if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,310+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
+  if(!mine.rightUnlocked()){
+   rect(c,190,166,116,40,0xdd24232d);p.setColor(0xffffd477);p.setTextSize(10);c.drawText(mine.fa?"جناح راست":"RIGHT WING",198,180,p);c.drawText("6250",198,196,p);
+  }
+  if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,154+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
   c.restore();
-  if(isShown()&&hasWindowFocus()&&(mine.workers>0||mine.ore>0||mine.shaft>0||mine.transit>0||mine.processed>0||now-hitAt<550))postInvalidateDelayed(50);
+  if(isShown()&&hasWindowFocus()&&(mine.workers>0||mine.rightUnlocked()||mine.ore>0||mine.shaft>0||mine.transit>0||mine.processed>0||now-hitAt<550))postInvalidateDelayed(50);
  }
 }
