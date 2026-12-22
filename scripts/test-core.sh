@@ -3,5 +3,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 output=$(mktemp -d)
 trap 'rm -rf "$output"' EXIT
-javac -encoding UTF-8 -d "$output" app/src/main/java/com/mineempire/game/gameplay/Mine.java app/src/main/java/com/mineempire/game/gameplay/Goals.java tests/MineTest.java
+javac -encoding UTF-8 -d "$output" app/src/main/java/com/mineempire/game/gameplay/Mine.java app/src/main/java/com/mineempire/game/gameplay/Goals.java app/src/main/java/com/mineempire/game/gameplay/Shop.java tests/MineTest.java
 java -cp "$output" MineTest

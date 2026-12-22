@@ -4,6 +4,7 @@ public final class Mine {
  public long coins=0,last,boostUntil=0,ore=0,processed=0;
  public int level=1,workers=0,zone=0,gems=5,transport=1,plant=1;
  public boolean fa=true;
+ public boolean manager=false;
  public long totalSold=0;
  public int claimedGoals=0;
  private static final int[] RATES={1,3,8},PRICES={0,250,1500};
@@ -22,9 +23,10 @@ public final class Mine {
  if(seconds==0)return;
  long boosted=Math.max(0,Math.min(seconds,(boostUntil-start)/1000));
  ore=Math.min(1000000,ore+rate()*(seconds+boosted));
- long moved=Math.min(1000000-processed,Math.min(ore,Math.min(transport*10L,plant*10L)*seconds));
- ore-=moved;processed=Math.min(1000000,processed+moved);
+ long moved=Math.min(manager?Long.MAX_VALUE:1000000-processed,Math.min(ore,Math.min(transport*10L,plant*10L)*seconds));
+ ore-=moved;processed=manager?processed+moved:Math.min(1000000,processed+moved);
  last=start+seconds*1000;
+ if(manager){coins+=processed;totalSold+=processed;processed=0;}
  }
  public void dig(long now){tick(now);ore=Math.min(1000000,ore+yield(now));}
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}

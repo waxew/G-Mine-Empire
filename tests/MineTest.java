@@ -1,5 +1,6 @@
 import com.mineempire.game.gameplay.Mine;
 import com.mineempire.game.gameplay.Goals;
+import com.mineempire.game.gameplay.Shop;
 public class MineTest {
  private static int count;
  private static void check(boolean b,String name){if(!b)throw new AssertionError(name);count++;}
@@ -17,6 +18,6 @@ public class MineTest {
  m.tick(35000000);check(m.boostUntil==0,"clock rollback");
  m.upgradeTransport(35000000);m.upgradePlant(35000000);check(m.transport==2&&m.plant==2,"upgrades");
  Mine free=new Mine(0);for(int i=0;i<350;i++)free.dig(0);free.tick(175000);free.sell(175000);free.unlock(175000);free.unlock(175000);check(free.zone==2,"free path");
- check(Goals.eligible(m,0),"first sale goal");int g=m.gems;check(Goals.claim(m,0)&&m.gems==g+1,"claim reward");check(!Goals.claim(m,0)&&m.gems==g+1,"no duplicate reward");check(!Goals.claim(new Mine(0),5),"locked goal");Mine full=new Mine(0);full.processed=1000000;full.ore=100;full.tick(1000);check(full.ore==100,"full warehouse preserves ore");System.out.println(count+" checks passed");
+ check(Goals.eligible(m,0),"first sale goal");int g=m.gems;check(Goals.claim(m,0)&&m.gems==g+1,"claim reward");check(!Goals.claim(m,0)&&m.gems==g+1,"no duplicate reward");check(!Goals.claim(new Mine(0),5),"locked goal");Mine full=new Mine(0);full.processed=1000000;full.ore=100;full.tick(1000);check(full.ore==100,"full warehouse preserves ore");Mine shop=new Mine(0);check(!Shop.buyManager(shop,0),"insufficient gems");shop.gems=8;check(Shop.buyManager(shop,0)&&shop.gems==0,"manager purchase");check(!Shop.buyManager(shop,0),"no duplicate manager");shop.dig(0);shop.tick(1000);check(shop.coins==5&&shop.processed==0&&shop.totalSold==5,"auto sale");System.out.println(count+" checks passed");
  }
 }
