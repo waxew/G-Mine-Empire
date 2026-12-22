@@ -1,4 +1,5 @@
 import com.mineempire.game.gameplay.Mine;
+import com.mineempire.game.gameplay.Goals;
 public class MineTest {
  private static int count;
  private static void check(boolean b,String name){if(!b)throw new AssertionError(name);count++;}
@@ -16,6 +17,6 @@ public class MineTest {
  m.tick(35000000);check(m.boostUntil==0,"clock rollback");
  m.upgradeTransport(35000000);m.upgradePlant(35000000);check(m.transport==2&&m.plant==2,"upgrades");
  Mine free=new Mine(0);for(int i=0;i<350;i++)free.dig(0);free.tick(175000);free.sell(175000);free.unlock(175000);free.unlock(175000);check(free.zone==2,"free path");
- System.out.println(count+" checks passed");
+ check(Goals.eligible(m,0),"first sale goal");int g=m.gems;check(Goals.claim(m,0)&&m.gems==g+1,"claim reward");check(!Goals.claim(m,0)&&m.gems==g+1,"no duplicate reward");check(!Goals.claim(new Mine(0),5),"locked goal");Mine full=new Mine(0);full.processed=1000000;full.ore=100;full.tick(1000);check(full.ore==100,"full warehouse preserves ore");System.out.println(count+" checks passed");
  }
 }
