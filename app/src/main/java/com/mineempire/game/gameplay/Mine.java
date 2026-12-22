@@ -7,6 +7,11 @@ public final class Mine {
  public int drill=1;
  public static final int MAX_DRILL=10;
  public boolean manager=false;
+ public boolean extractionManager=false, logisticsManager=false;
+ public long loginDay=Long.MIN_VALUE;
+ public boolean claimLogin(long now){long day=Math.floorDiv(now,86400000L);if(day<=loginDay)return false;loginDay=day;gems++;return true;}
+ public void hireExtractionManager(long now){tick(now);if(!extractionManager&&coins>=2500){coins-=2500;extractionManager=true;}}
+ public void hireLogisticsManager(long now){tick(now);if(!logisticsManager&&coins>=4000){coins-=4000;logisticsManager=true;}}
  public long totalSold=0;
  public long dailyDay=Long.MIN_VALUE,dailyStart=0;
  public boolean dailyClaimed=false;
@@ -16,7 +21,7 @@ public final class Mine {
  public static int lastZone(){return RATES.length-1;}
  public long drillCost(){return 150L*drill*drill;}
  public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
- public long rate(){return (long)workers*level*RATES[zone];}
+ public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
  public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1);}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
  public long workerCost(){return (long)Math.ceil(60*Math.pow(1.55,workers));}
@@ -30,7 +35,7 @@ public final class Mine {
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
  // شبیه سازی محدود به ۲۸۸۰۰ گام؛ نتیجه آفلاین با اجرای ثانیه ای یکسان است.
- long production=rate(), capacity=Math.min(transport*10L,plant*10L);
+ long production=rate(), capacity=Math.min(transport*10L,plant*10L)*(logisticsManager?2:1);
  for(long i=0;i<seconds;i++){
   long at=start+i*1000;
   ore=Math.min(1000000,ore+production*(at+1000<=boostUntil?2:1));
