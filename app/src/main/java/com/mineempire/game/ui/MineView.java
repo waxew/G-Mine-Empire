@@ -75,7 +75,7 @@ final class MineView extends View {
   c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
   c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
   c.drawBitmap(backdrop,0,0,p);
-  for(int i=0;i<Math.min(4,Math.max(1,mine.workers));i++)character(c,85+(i%2)*145,215+(i/2)*94,i,t*5+i);
+  for(int i=0;i<Math.min(4,Math.max(1,mine.workers));i++)character(c,85+(i%2)*145,215+(i/2)*94,i==0?mine.character:(mine.character+i)%4,t*5+i);
   float cart=65+(mine.workers>0?Math.abs((t%8)-4)*48:0);
   block(c,cart,379,34,18,8,0xffc58a40);
   for(int i=0;i<3;i++)block(c,cart+3+i*9,372,8,8,4,ORE[mine.zone]);
