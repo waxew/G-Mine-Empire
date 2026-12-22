@@ -16,6 +16,8 @@ public final class BazaarPaymentManager {
  private Connection connection;
  private State state;
  private int generation;
+ private boolean purchasing;
+ private final java.util.Map<String,String> quotedPrices=new java.util.HashMap<>();
  public BazaarPaymentManager(Context context,String publicKey){
   this.context=context.getApplicationContext();
   this.publicKey=publicKey==null?"":publicKey.trim();
@@ -46,7 +48,7 @@ public final class BazaarPaymentManager {
   if(!requireReady(result))return;
   final int attempt=generation;
   payment.getInAppSkuDetails(java.util.Arrays.asList(BazaarCatalog.IDS),callback->{
-   callback.getSkuDetailsSucceed(items->{if(attempt==generation){java.util.Map<String,String> prices=new java.util.HashMap<>();for(ir.cafebazaar.poolakey.entity.SkuDetails item:items)if(BazaarCatalog.gemsFor(item.getSku())>0&&!item.getPrice().isEmpty())prices.put(item.getSku(),item.getPrice());result.success(java.util.Collections.unmodifiableMap(prices));}return Unit.INSTANCE;});
+   callback.getSkuDetailsSucceed(items->{if(attempt==generation){java.util.Map<String,String> prices=new java.util.HashMap<>();for(ir.cafebazaar.poolakey.entity.SkuDetails item:items)if(BazaarCatalog.gemsFor(item.getSku())>0&&!item.getPrice().isEmpty())prices.put(item.getSku(),item.getPrice());quotedPrices.clear();quotedPrices.putAll(prices);result.success(java.util.Collections.unmodifiableMap(prices));}return Unit.INSTANCE;});
    callback.getSkuDetailsFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});return Unit.INSTANCE;
   });
  }
@@ -67,11 +69,13 @@ public final class BazaarPaymentManager {
   if(!BazaarCatalog.purchasesEnabled()||BazaarCatalog.gemsFor(sku)<=0){result.failure(new IllegalStateException("Purchases disabled"));return;}
   if(!requireReady(result))return;
   final int attempt=generation;
+  if(purchasing||!quotedPrices.containsKey(sku)){result.failure(new IllegalStateException("Purchase busy or price unavailable"));return;}
+  purchasing=true;
   payment.purchaseProduct(registry,new ir.cafebazaar.poolakey.request.PurchaseRequest(sku,null,null),callback->{
-   callback.purchaseSucceed(item->{if(attempt==generation){if(eligible(item)&&sku.equals(item.getProductId()))result.success(item);else result.failure(new SecurityException("Unexpected purchase"));}return Unit.INSTANCE;});
-   callback.purchaseCanceled(()->{if(attempt==generation)result.failure(new java.util.concurrent.CancellationException("Purchase canceled"));return Unit.INSTANCE;});
-   callback.purchaseFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});
-   callback.failedToBeginFlow(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});
+   callback.purchaseSucceed(item->{if(attempt==generation){purchasing=false;if(eligible(item)&&sku.equals(item.getProductId()))result.success(item);else result.failure(new SecurityException("Unexpected purchase"));}return Unit.INSTANCE;});
+   callback.purchaseCanceled(()->{if(attempt==generation){purchasing=false;result.failure(new java.util.concurrent.CancellationException("Purchase canceled"));}return Unit.INSTANCE;});
+   callback.purchaseFailed(error->{if(attempt==generation){purchasing=false;result.failure(error);}return Unit.INSTANCE;});
+   callback.failedToBeginFlow(error->{if(attempt==generation){purchasing=false;result.failure(error);}return Unit.INSTANCE;});
    return Unit.INSTANCE;
   });
  }
@@ -88,6 +92,7 @@ public final class BazaarPaymentManager {
  }
  public void disconnect(){
   generation++;
+  purchasing=false;quotedPrices.clear();
   Connection old=connection;connection=null;payment=null;
   state=publicKey.isEmpty()?State.NOT_CONFIGURED:State.DISCONNECTED;
   if(old!=null)old.disconnect();
