@@ -45,3 +45,56 @@ jobs:
           name: mine-empire-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+  signed:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: core
+    env:
+      MINE_KEYSTORE_B64: ${{ secrets.MINE_KEYSTORE_B64 }}
+      MINE_KEYSTORE_PASSWORD: ${{ secrets.MINE_KEYSTORE_PASSWORD }}
+      MINE_KEY_ALIAS: ${{ secrets.MINE_KEY_ALIAS }}
+      MINE_KEY_PASSWORD: ${{ secrets.MINE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signing configuration
+        id: signing
+        shell: bash
+        run: |
+          if [[ -z "$MINE_KEYSTORE_B64" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Stable signing not configured; no update APK produced."
+          else
+            test -n "$MINE_KEYSTORE_PASSWORD"
+            test -n "$MINE_KEY_ALIAS"
+            test -n "$MINE_KEY_PASSWORD"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v5
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          gradle-version: '8.9'
+      - name: Build and verify signed APK
+        if: steps.signing.outputs.ready == 'true'
+        shell: bash
+        run: |
+          umask 077
+          export MINE_KEYSTORE_PATH="$RUNNER_TEMP/mine-release.jks"
+          trap 'rm -f "$MINE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$MINE_KEYSTORE_B64" | base64 --decode > "$MINE_KEYSTORE_PATH"
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          "$manager" --sdk_root="$sdk" 'platforms;android-35' 'build-tools;35.0.0'
+          export ANDROID_HOME="$sdk"
+          gradle --no-daemon assembleRelease
+          "$sdk/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          name: mine-empire-signed-update
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
