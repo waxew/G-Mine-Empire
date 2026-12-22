@@ -10,3 +10,5 @@
 2026-12-22 | CI #4 failed: Java 17 restricted identifier yield. Renamed method and callers to miningYield. Rebuild pending.
 
 2026-12-22 | P0 stabilization: run #7 core passed, SDK and Gradle passed, Android compile and assembleDebug passed; lint failed WrongConstant with 12 warnings. Replaced numeric layout constants in MainActivity and added always-upload lint reports. Lint remains mandatory. New build pending; device test not performed.
+
+2026-12-22 | P0 audit: offline bulk production discarded ore before processing; replaced with bounded per-second simulation (max 28800 iterations), added two regression checks. Build #10 core passed before these changes. New tests and device performance pending verification.
