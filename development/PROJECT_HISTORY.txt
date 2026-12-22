@@ -74,3 +74,6 @@
 2026-12-22 | Implemented dual wing economy: right unlock 6250 coins, right worker/level upgrades, separate ore and shaft queues, shared processing/market, rounded-up 1.5x nominal yield. Existing elevator ownership retained via elevators==2. Added save fields and gear controls, six new assertions. Pricing provisional; renderer still parallel-left, per-floor stocks and independent lift upgrades pending. CI not verified.
 
 2026-12-22 | Build #157 success. Reworked MineView to outer left/right shafts, central market, inward-facing excavation and outward cart routes, separate right queue cargo indicator, mirrored surface delivery, richer right ore graphics and locked expansion notice. Cache tracks right floor count. Time-driven animations and shared market buffers remain; per-floor inventory and visual device QA pending. New CI not yet verified.
+
+2026-12-23 | Advertising and signing verification
+CI #165 passed after gating mediation dependencies on App ID. Stable release signing uses RELEASE_* secrets. Added SDK-independent eligibility and 14 regression assertions, wired into scripts/test-core.sh. Ads remain disabled; existing legacy SDK key compatibility, actual provider integration, persisted counters, VIP entitlement and reward delivery remain unverified. No production release authorized.
