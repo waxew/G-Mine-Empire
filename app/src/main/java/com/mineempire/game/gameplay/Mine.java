@@ -7,7 +7,9 @@ public final class Mine {
  public int drill=1;
  public static final int MAX_DRILL=10;
  public boolean manager=false;
- public boolean extractionManager=false, logisticsManager=false;
+ public boolean extractionManager=false, logisticsManager=false, processingManager=false;
+ public long transit=0;
+ public void hireProcessingManager(long now){tick(now);if(!processingManager&&coins>=6000){coins-=6000;processingManager=true;}}
  public long loginDay=Long.MIN_VALUE;
  public boolean claimLogin(long now){long day=Math.floorDiv(now,86400000L);if(day<=loginDay)return false;loginDay=day;gems++;return true;}
  public void hireExtractionManager(long now){tick(now);if(!extractionManager&&coins>=2500){coins-=2500;extractionManager=true;}}
@@ -35,12 +37,14 @@ public final class Mine {
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
  // شبیه سازی محدود به ۲۸۸۰۰ گام؛ نتیجه آفلاین با اجرای ثانیه ای یکسان است.
- long production=rate(), capacity=Math.min(transport*10L,plant*10L)*(logisticsManager?2:1);
+ long production=rate(), transportCapacity=transport*10L*(logisticsManager?2:1), plantCapacity=plant*10L*(logisticsManager?2:1)*(processingManager?2:1);
  for(long i=0;i<seconds;i++){
   long at=start+i*1000;
   ore=Math.min(1000000,ore+production*(at+1000<=boostUntil?2:1));
-  long moved=Math.min(ore,Math.min(capacity,manager?capacity:1000000-processed));
-  ore-=moved;processed+=moved;
+  long moved=Math.min(ore,Math.min(transportCapacity,1000000-transit));
+  ore-=moved;transit+=moved;
+  long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));
+  transit-=refined;processed+=refined;
   if(manager){coins+=processed;totalSold+=processed;processed=0;}
  }
  last=start+seconds*1000;
