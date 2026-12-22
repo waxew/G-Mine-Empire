@@ -23,6 +23,10 @@ public final class Mine {
  public static int lastZone(){return RATES.length-1;}
  public long drillCost(){return 150L*drill*drill;}
  public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
+ public long transportRate(){return transport*10L*(logisticsManager?2:1);}
+ public long processingRate(){return plant*10L*(logisticsManager?2:1)*(processingManager?2:1);}
+ /** گلوگاه ظرفیت اسمی تولید خودکار؛ 0 استخراج، 1 حمل، 2 فرآوری. */
+ public int bottleneck(){long r=rate();return r<=transportRate()&&r<=processingRate()?0:transportRate()<=processingRate()?1:2;}
  public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
  public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1);}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
@@ -37,7 +41,7 @@ public final class Mine {
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
  // شبیه سازی محدود به ۲۸۸۰۰ گام؛ نتیجه آفلاین با اجرای ثانیه ای یکسان است.
- long production=rate(), transportCapacity=transport*10L*(logisticsManager?2:1), plantCapacity=plant*10L*(logisticsManager?2:1)*(processingManager?2:1);
+ long production=rate(), transportCapacity=transportRate(), plantCapacity=processingRate();
  for(long i=0;i<seconds;i++){
   long at=start+i*1000;
   ore=Math.min(1000000,ore+production*(at+1000<=boostUntil?2:1));
