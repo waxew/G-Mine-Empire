@@ -4,18 +4,23 @@ public final class Mine {
  public long coins=0,last,boostUntil=0,ore=0,processed=0;
  public int level=1,workers=0,zone=0,gems=5,transport=1,plant=1;
  public boolean fa=true;
+ public int drill=1;
+ public static final int MAX_DRILL=10;
  public boolean manager=false;
  public long totalSold=0;
  public long dailyDay=Long.MIN_VALUE,dailyStart=0;
  public boolean dailyClaimed=false;
  public int claimedGoals=0;
- private static final int[] RATES={1,3,8},PRICES={0,250,1500};
+ private static final int[] RATES={1,3,8,16,32},PRICES={0,250,1500,12000,60000};
  public Mine(long now){last=now;Daily.refresh(this,now);}
+ public static int lastZone(){return RATES.length-1;}
+ public long drillCost(){return 150L*drill*drill;}
+ public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
  public long rate(){return (long)workers*level*RATES[zone];}
- public long miningYield(long now){return 5L*level*RATES[zone]*(now<boostUntil?2:1);}
+ public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1);}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
  public long workerCost(){return (long)Math.ceil(60*Math.pow(1.55,workers));}
- public long nextCost(){return zone<2?PRICES[zone+1]:0;}
+ public long nextCost(){return zone<lastZone()?PRICES[zone+1]:0;}
  public long transportCost(){return 100L*transport*transport;}
  public long plantCost(){return 120L*plant*plant;}
  /** سقف تولید آفلاین و محدودیت ظرفیت، مستقل از نرخ فریم. */
@@ -39,7 +44,7 @@ public final class Mine {
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
- public void unlock(long now){tick(now);if(zone<2&&coins>=nextCost()){coins-=nextCost();zone++;gems+=5;}}
+ public void unlock(long now){tick(now);if(zone<lastZone()&&coins>=nextCost()){coins-=nextCost();zone++;gems+=5;}}
  public void boost(long now){tick(now);if(gems>=5&&now>=boostUntil){gems-=5;boostUntil=now+60000;}}
  public void upgradeTransport(long now){tick(now);if(transport<30&&coins>=transportCost()){coins-=transportCost();transport++;}}
  public void upgradePlant(long now){tick(now);if(plant<30&&coins>=plantCost()){coins-=plantCost();plant++;}}
