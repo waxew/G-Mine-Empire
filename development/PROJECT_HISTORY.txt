@@ -34,3 +34,5 @@
 2026-12-22 | User requested Minecraft-inspired original voxel direction, distinct characters and approximate graphics now. v0.8.4 replaces mine scene with cached block cutaway, four visual worker variants, three floors, rail cart and block particles; documents eight-character and six-world roadmap. No external assets. Gameplay abilities, world expansion, device validation and CI pending.
 
 2026-12-22 | v0.8.5 adds bilingual six-world catalog and fifth navigation tab with separate world cards. Mainland remains playable; other worlds explicitly marked coming soon. Existing save and economy unchanged. Previous build #68 queued at inspection; CI and device tests pending.
+
+2026-12-22 | v0.8.6 adds four selectable specialists, progression unlocks, persistent selection, visible lead character and five new model assertions. Bonuses use integer resource rounding. Remaining four characters and professional art pending. CI not verified.
