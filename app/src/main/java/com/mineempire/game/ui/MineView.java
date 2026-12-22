@@ -1,18 +1,87 @@
 package com.mineempire.game.ui;
-import android.content.Context;import android.graphics.*;import android.os.SystemClock;import android.view.View;import com.mineempire.game.gameplay.Mine;
-/** محیط متحرک برداری معدن. */
+import android.content.Context;
+import android.graphics.*;
+import android.os.SystemClock;
+import android.view.View;
+import com.mineempire.game.gameplay.Mine;
+/** نمونه اولیه محیط مکعبی؛ بدون موتور سه بعدی و با پس زمینه کش شده. */
 final class MineView extends View {
- private final Mine mine;private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();private long lastHit=-1000; private LinearGradient sky; private int skyZone=-1;
- private static final int[] SKY_TOP={0xff193448,0xff24364e,0xff523c29,0xff392d54,0xff123e51}, SKY_BOTTOM={0xff8ab1b3,0xffb3c9df,0xffe6b56c,0xffa99bc7,0xff83d5d9};
- private void line(Canvas c,float x,float y,float x2,float y2,int color,float width){paint.setColor(color);paint.setStrokeWidth(width);c.drawLine(x,y,x2,y2,paint);}
- private void machine(Canvas c,int ore,float time){rect(c,270,137,65,37,0xff253b47);rect(c,276,142,53,22,0xff526d79);rect(c,284,118,36,19,0xffd49a46);rect(c,290,122,24,10,0xff243c49);circle(c,282,176,8,0xff18252d);circle(c,324,176,8,0xff18252d);circle(c,282,176,3,0xff8fa5ad);circle(c,324,176,3,0xff8fa5ad);line(c,290,139,250,113,0xffd49a46,7);line(c,250,113,235,151,0xffd49a46,5);polygon(c,0xffa8bac2,228,147,244,147,240,160,230,158);if(mine.transit>0){for(int i=0;i<3;i++)circle(c,277+(time*16+i*17)%48,159,3,ore);}}
-
- MineView(Context context,Mine mine){super(context);this.mine=mine;}
+ private final Mine mine;
+ private final Paint p=new Paint();
+ private final Path path=new Path();
+ private Bitmap backdrop;
+ private int cachedZone=-1;
+ private long hitAt=-1000;
+ private static final int[] ORE={0xffdb8950,0xffc9e0ee,0xffffce4d,0xffc3a9ed,0xff58e4ed};
+ private static final int[] GROUND={0xff64884b,0xff7897a4,0xffb49a54,0xff786b9c,0xff438b91};
+ private static final int[] SKIN={0xffe6b38a,0xff9d694b,0xfff0c8a4,0xffc58b65};
+ private static final int[] HAIR={0xff51352a,0xff292d38,0xffb65a32,0xffd5d9df};
+ private static final int[] SHIRT={0xffd99b37,0xff428f9d,0xffa45b49,0xff7763a9};
+ MineView(Context context,Mine mine){super(context);this.mine=mine;setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+ void hit(){hitAt=SystemClock.uptimeMillis();invalidate();}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)invalidate();}
- void hit(){lastHit=SystemClock.uptimeMillis();invalidate();}
- private void rect(Canvas c,float x,float y,float w,float h,int color){paint.setColor(color);c.drawRect(x,y,x+w,y+h,paint);}
- private void circle(Canvas c,float x,float y,float r,int color){paint.setColor(color);c.drawCircle(x,y,r,paint);}
- private void polygon(Canvas c,int color,float... xy){path.reset();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);path.close();paint.setColor(color);c.drawPath(path,paint);}
- private void worker(Canvas c,float x,float y,float phase){float swing=(float)Math.sin(phase)*4;rect(c,x-4,y-13,8,12,0xffe9a342);circle(c,x,y-17,5,0xffe9b88d);rect(c,x-6,y-22,12,4,0xffffd46b);rect(c,x-5,y-1,4,8+swing,0xff263844);rect(c,x+1,y-1,4,8-swing,0xff263844);paint.setColor(0xffc9d4db);paint.setStrokeWidth(2);c.drawLine(x+4,y-10,x+12,y-19+swing,paint);c.drawLine(x+8,y-22+swing,x+17,y-16+swing,paint);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);long now=SystemClock.uptimeMillis();float time=(now%60000)/1000f;int ore=mine.zone==0?0xffe09a63:mine.zone==1?0xffc4e1ee:mine.zone==2?0xffffd45e:mine.zone==3?0xffc9b8ee:0xff68e5ee;c.save();c.scale(getWidth()/360f,getHeight()/220f);if(skyZone!=mine.zone){skyZone=mine.zone;sky=new LinearGradient(0,0,0,100,SKY_TOP[skyZone],SKY_BOTTOM[skyZone],Shader.TileMode.CLAMP);}paint.setShader(sky);c.drawRect(0,0,360,100,paint);paint.setShader(null);circle(c,290,29,17,0xffffdf9b);polygon(c,0xff58747e,0,95,62,22,122,91,198,12,290,90,360,42,360,110,0,110);polygon(c,0xff38545c,0,100,43,56,100,102,160,49,228,104,310,55,360,100);rect(c,0,100,360,120,0xff72513d);polygon(c,0xff4a3630,0,145,70,131,145,150,225,132,360,145,360,220,0,220);paint.setColor(0xffc39a66);c.drawRoundRect(120,76,240,194,42,42,paint);paint.setColor(0xff20252b);c.drawRoundRect(130,86,230,194,34,34,paint);for(int i=0;i<8;i++)rect(c,12+i*45,184,4,17,0xffb18a60);rect(c,0,185,360,3,0xffbfc8c8);rect(c,0,198,360,3,0xff87999d);for(int i=0;i<18;i++){float x=8+(i*47)%344,y=112+(i*19)%62;if(x<115||x>245)polygon(c,ore,x,y-4,x+5,y,x+2,y+5,x-5,y+3);}machine(c,ore,time);for(int i=0;i<Math.min(mine.workers,4);i++)worker(c,25+i*55,173,time*6+i);float cart=mine.workers>0?25+310*(1-Math.abs((time%8)/4f-1)):25;polygon(c,0xffd58c45,cart-18,170,cart+18,170,cart+13,188,cart-13,188);for(int i=0;i<3;i++)circle(c,cart-10+i*10,168,5,ore);circle(c,cart-10,191,5,0xff20252b);circle(c,cart+10,191,5,0xff20252b);if(now-lastHit<550){float f=(now-lastHit)/550f;for(int i=0;i<9;i++){double a=i*2*Math.PI/9;circle(c,180+(float)Math.cos(a)*f*45,145+(float)Math.sin(a)*f*35,3*(1-f),ore);}}c.restore();if(isShown()&&hasWindowFocus()&&(mine.workers>0||mine.transit>0||now-lastHit<550))postInvalidateDelayed(50);}
+ private void rect(Canvas c,float x,float y,float w,float h,int color){p.setColor(color);c.drawRect(x,y,x+w,y+h,p);}
+ private void poly(Canvas c,int color,float... xy){path.reset();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);path.close();p.setColor(color);c.drawPath(path,p);}
+ private int shade(int color,float f){return Color.rgb((int)(Color.red(color)*f),(int)(Color.green(color)*f),(int)(Color.blue(color)*f));}
+ private void block(Canvas c,float x,float y,float w,float h,float d,int color){
+  rect(c,x,y,w,h,shade(color,.82f));
+  poly(c,color,x,y,x+d,y-d/2,x+w+d,y-d/2,x+w,y);
+  poly(c,shade(color,.59f),x+w,y,x+w+d,y-d/2,x+w+d,y+h-d/2,x+w,y+h);
+ }
+ private void buildBackdrop(){
+  if(backdrop==null)backdrop=Bitmap.createBitmap(360,440,Bitmap.Config.ARGB_8888);
+  Canvas c=new Canvas(backdrop);int z=mine.zone;cachedZone=z;
+  c.drawColor(0xff172c3c);
+  rect(c,0,0,360,104,0xff35576b);
+  rect(c,275,19,30,30,0xfff7d58c);
+  for(int i=0;i<9;i++){int h=20+(i*37)%70;block(c,i*43-12,106-h,42,h,12,0xff476776);}
+  for(int row=0;row<3;row++)for(int col=0;col<8;col++)block(c,col*48-15,100+row*18,48,20,12,GROUND[z]);
+  rect(c,0,153,360,287,0xff302a30);
+  for(int row=0;row<9;row++)for(int col=0;col<10;col++){
+   int x=col*38-(row%2)*18,y=154+row*34;
+   int tone=66+(row*13+col*17)%30;
+   block(c,x,y,36,32,5,Color.rgb(tone,tone-12,tone-16));
+   if((row*7+col*3)%11==0)rect(c,x+10,y+9,9,8,ORE[z]);
+  }
+  for(int level=0;level<3;level++){
+   int y=218+level*94;
+   rect(c,26,y-57,308,57,0xff20232c);
+   block(c,18,y,315,14,12,0xff96734c);
+   for(int i=0;i<9;i++)rect(c,30+i*34,y-4,5,9,0xffb99562);
+   rect(c,24,y-6,304,3,0xffaeb9bf);
+   block(c,34,y-54,9,54,4,0xffa67d4e);
+   block(c,306,y-54,9,54,4,0xffa67d4e);
+   block(c,55,y-47,10,12,4,0xffffbf58);
+  }
+  block(c,164,151,28,257,8,0xff4c5961);
+  for(int y=163;y<409;y+=15)rect(c,168,y,19,3,0xffa3aeb1);
+ }
+ private void character(Canvas c,float x,float y,int id,float phase){
+  int i=id%4;float swing=(float)Math.sin(phase)*3;
+  block(c,x-9,y-36,18,17,5,SKIN[i]);
+  rect(c,x-9,y-36,18,4,HAIR[i]);
+  rect(c,x-6,y-29,3,3,0xff20232a);rect(c,x+3,y-29,3,3,0xff20232a);
+  rect(c,x-3,y-23,6,2,HAIR[i]);
+  block(c,x-11,y-40,22,5,5,SHIRT[i]);
+  block(c,x-8,y-18,16,13,5,SHIRT[i]);
+  block(c,x-8,y-5,6,7,3,0xff334452);block(c,x+2,y-5,6,7,3,0xff334452);
+  block(c,x+10,y-18+swing,5,12,3,SKIN[i]);
+  block(c,x+15,y-24+swing,3,19,2,0xffa67b4c);
+  block(c,x+10,y-25+swing,16,4,3,0xffb7c8ce);
+ }
+ @Override protected void onDraw(Canvas c){
+  super.onDraw(c);long now=SystemClock.uptimeMillis();float t=(now%60000)/1000f;
+  if(backdrop==null||cachedZone!=mine.zone)buildBackdrop();
+  c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
+  c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
+  c.drawBitmap(backdrop,0,0,p);
+  for(int i=0;i<Math.min(4,Math.max(1,mine.workers));i++)character(c,85+(i%2)*145,215+(i/2)*94,i,t*5+i);
+  float cart=65+(mine.workers>0?Math.abs((t%8)-4)*48:0);
+  block(c,cart,379,34,18,8,0xffc58a40);
+  for(int i=0;i<3;i++)block(c,cart+3+i*9,372,8,8,4,ORE[mine.zone]);
+  rect(c,cart+4,397,7,7,0xff141e27);rect(c,cart+24,397,7,7,0xff141e27);
+  if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,85+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
+  c.restore();
+  if(isShown()&&hasWindowFocus()&&(mine.workers>0||now-hitAt<550))postInvalidateDelayed(50);
+ }
 }
