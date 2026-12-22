@@ -5,6 +5,11 @@ public final class MiningFloor {
  public static final long STORAGE=1000000L;
  private int level=1,workers=1;
  private long stock=0,elapsed=0;
+ public long elapsed(){return elapsed;}
+ /** بازیابی محدودشده از ذخیره محلی. */
+ public static MiningFloor restore(int level,int workers,long stock,long elapsed){
+  MiningFloor f=new MiningFloor();f.level=Math.max(1,Math.min(MAX_LEVEL,level));f.workers=Math.max(1,Math.min(MAX_WORKERS,workers));f.stock=Math.max(0,Math.min(STORAGE,stock));f.elapsed=Math.max(0,Math.min(f.cycleMillis()-1,elapsed));return f;
+ }
  public int level(){return level;}
  public int workers(){return workers;}
  public long stock(){return stock;}
