@@ -18,3 +18,5 @@
 2026-12-22 | Completed interrupted v0.7.1 integration: UI for five zones and drill, ore colors, five regression checks, versionCode 9. Build #21 baseline passed 29 checks. New CI pending; costs provisional; device test outstanding.
 
 2026-12-22 | Build #28: 34 checks passed, assembleDebug/lint and upload succeeded. v0.7.2: coin-funded extraction and logistics managers, daily login gem, persisted state, bilingual UI, seven regression checks. UTC day and provisional prices; forward clock abuse not prevented. New CI and device tests pending.
+
+2026-12-22 | v0.7.3 separates transport and processing via persistent buffer; adds processing manager and five checks, adjusts warehouse conservation assertion. Existing logistics multiplier retained for compatibility; processing manager stacks. Price provisional; CI/device verification pending.
