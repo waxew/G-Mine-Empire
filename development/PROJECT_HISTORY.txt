@@ -44,3 +44,5 @@
 2026-12-22 | Build #91 v0.8.8 succeeded. v0.8.9 adds desert unlock, water resource, three routes, gemstone collection and set trading, separate UI and persistent fields. Nine model assertions added. Initial costs/rewards unbalanced; no dedicated desert art or spatial movement yet. CI pending.
 
 2026-12-22 | v0.9.0 rotating UTC daily events for digs, expeditions and sales; progress and one-time rewards persisted, seven assertions authored. Previous build #98 passed 76 checks. Events are objective-based, no meteor animation or distinct event map yet. Offline sales count toward resume day; clock forward manipulation not secured. CI pending.
+
+2026-12-22 | Build #104 failed sale event assertion. Fixed manual sale event accounting and event refresh in tick. Also corrected English navigation labels (six tabs). v0.9.1 adds original voxel ore-block launcher icon, block-style controls, green/gold palette and resource HUD. No professional logo/splash or device visual QA yet. CI pending.
