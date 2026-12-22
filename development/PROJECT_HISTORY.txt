@@ -36,3 +36,5 @@
 2026-12-22 | v0.8.5 adds bilingual six-world catalog and fifth navigation tab with separate world cards. Mainland remains playable; other worlds explicitly marked coming soon. Existing save and economy unchanged. Previous build #68 queued at inspection; CI and device tests pending.
 
 2026-12-22 | v0.8.6 adds four selectable specialists, progression unlocks, persistent selection, visible lead character and five new model assertions. Bonuses use integer resource rounding. Remaining four characters and professional art pending. CI not verified.
+
+2026-12-22 | Build #79 v0.8.6 succeeded. v0.8.7 adds deterministic discovery every 20 manual digs, crystals, relics, crafting up to five tool upgrades, save fields and UI. Five additional assertions authored; new CI pending. Prototype discovery is repetitive and will require interactive exploration and balancing.
