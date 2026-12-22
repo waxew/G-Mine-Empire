@@ -35,7 +35,12 @@ public final class Mine {
  public static final int MAX_DRILL=10;
  public boolean manager=false;
  public boolean extractionManager=false, logisticsManager=false, processingManager=false;
- public long transit=0;
+ public long transit=0, shaft=0;
+ public int elevators=1;
+ public int floors(){return Math.min(3,1+workers/3);}
+ public long elevatorRate(){return elevators*transportRate();}
+ public boolean buyElevator(long now){tick(now);if(elevators>=2||coins<2500)return false;coins-=2500;elevators++;return true;}
+ private final boolean automaticMarket;
  public void hireProcessingManager(long now){tick(now);if(!processingManager&&coins>=6000){coins-=6000;processingManager=true;}}
  public long loginDay=Long.MIN_VALUE;
  public boolean claimLogin(long now){long day=Math.floorDiv(now,86400000L);if(day<=loginDay)return false;loginDay=day;gems++;return true;}
@@ -46,7 +51,9 @@ public final class Mine {
  public boolean dailyClaimed=false;
  public int claimedGoals=0;
  private static final int[] RATES={1,3,8,16,32},PRICES={0,250,1500,12000,60000};
- public Mine(long now){last=now;Daily.refresh(this,now);refreshEvent(now);}
+ public Mine(long now){this(now,true);}
+ /** حالت قدیمی فقط برای آزمون سازگاری اقتصاد. */
+ public Mine(long now,boolean automaticMarket){this.automaticMarket=automaticMarket;last=now;Daily.refresh(this,now);refreshEvent(now);}
  public static int lastZone(){return RATES.length-1;}
  public long drillCost(){return 150L*drill*drill;}
  public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
@@ -72,6 +79,13 @@ public final class Mine {
  for(long i=0;i<seconds;i++){
   long at=start+i*1000;
   ore=Math.min(1000000,ore+production*(at+1000<=boostUntil?2:1));
+  if(automaticMarket){
+   long sold=Math.min(processed,plantCapacity*(manager?2:1));processed-=sold;coins+=sold;totalSold+=sold;eventAdvance(2,sold);
+   long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));transit-=refined;processed+=refined;
+   long lifted=Math.min(shaft,Math.min(elevatorRate(),1000000-transit));shaft-=lifted;transit+=lifted;
+   long hauled=Math.min(ore,Math.min(transportCapacity,1000000-shaft));ore-=hauled;shaft+=hauled;
+   continue;
+  }
   long moved=Math.min(ore,Math.min(transportCapacity,1000000-transit));
   ore-=moved;transit+=moved;
   long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));
@@ -81,7 +95,7 @@ public final class Mine {
  last=start+seconds*1000;
  }
  public void dig(long now){tick(now);eventAdvance(0,1);explore();ore=Math.min(1000000,ore+miningYield(now));}
- public void sell(long now){tick(now);coins+=processed;totalSold+=processed;eventAdvance(2,processed);processed=0;}
+ public void sell(long now){tick(now);if(automaticMarket)return;coins+=processed;totalSold+=processed;eventAdvance(2,processed);processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
  public void unlock(long now){tick(now);if(zone<lastZone()&&coins>=nextCost()){coins-=nextCost();zone++;gems+=5;}}
