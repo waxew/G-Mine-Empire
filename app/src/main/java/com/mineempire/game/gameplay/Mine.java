@@ -36,10 +36,18 @@ public final class Mine {
  public boolean manager=false;
  public boolean extractionManager=false, logisticsManager=false, processingManager=false;
  public long transit=0, shaft=0;
- public int elevators=1;
+ public int elevators=1,rightWorkers=1,rightLevel=1;
+ public long rightOre=0,rightShaft=0;
+ public static final long RIGHT_UNLOCK_COST=6250;
+ public boolean rightUnlocked(){return elevators==2;}
+ public long rightRate(){return rightUnlocked()?(3L*rightWorkers*rightLevel*RATES[zone]*(extractionManager?2:1)+1)/2:0;}
+ public long rightWorkerCost(){return (long)Math.ceil(150*Math.pow(1.55,rightWorkers));}
+ public boolean hireRight(long now){tick(now);if(!rightUnlocked()||rightWorkers>=20||coins<rightWorkerCost())return false;coins-=rightWorkerCost();rightWorkers++;return true;}
+ public long rightLevelCost(){return (long)Math.ceil(100*Math.pow(1.55,rightLevel-1));}
+ public boolean upgradeRight(long now){tick(now);if(!rightUnlocked()||rightLevel>=30||coins<rightLevelCost())return false;coins-=rightLevelCost();rightLevel++;return true;}
  public int floors(){return Math.min(3,1+workers/3);}
  public long elevatorRate(){return elevators*transportRate();}
- public boolean buyElevator(long now){tick(now);if(elevators>=2||coins<2500)return false;coins-=2500;elevators++;return true;}
+ public boolean buyElevator(long now){tick(now);if(elevators>=2||coins<RIGHT_UNLOCK_COST)return false;coins-=RIGHT_UNLOCK_COST;elevators++;return true;}
  private final boolean automaticMarket;
  public void hireProcessingManager(long now){tick(now);if(!processingManager&&coins>=6000){coins-=6000;processingManager=true;}}
  public long loginDay=Long.MIN_VALUE;
@@ -82,8 +90,13 @@ public final class Mine {
   if(automaticMarket){
    long sold=Math.min(processed,plantCapacity*(manager?2:1));processed-=sold;coins+=sold;totalSold+=sold;eventAdvance(2,sold);
    long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));transit-=refined;processed+=refined;
-   long lifted=Math.min(shaft,Math.min(elevatorRate(),1000000-transit));shaft-=lifted;transit+=lifted;
+   long lifted=Math.min(shaft,Math.min(transportCapacity,1000000-transit));shaft-=lifted;transit+=lifted;
    long hauled=Math.min(ore,Math.min(transportCapacity,1000000-shaft));ore-=hauled;shaft+=hauled;
+   if(rightUnlocked()){
+    rightOre=Math.min(1000000,rightOre+rightRate()*(at+1000<=boostUntil?2:1));
+    long rightLift=Math.min(rightShaft,Math.min(transportCapacity,1000000-transit));rightShaft-=rightLift;transit+=rightLift;
+    long rightHaul=Math.min(rightOre,Math.min(transportCapacity,1000000-rightShaft));rightOre-=rightHaul;rightShaft+=rightHaul;
+   }
    continue;
   }
   long moved=Math.min(ore,Math.min(transportCapacity,1000000-transit));
