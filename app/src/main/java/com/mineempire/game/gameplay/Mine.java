@@ -21,12 +21,16 @@ public final class Mine {
  if(now<last){last=now;boostUntil=0;return;}
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
- long boosted=Math.max(0,Math.min(seconds,(boostUntil-start)/1000));
- ore=Math.min(1000000,ore+rate()*(seconds+boosted));
- long moved=Math.min(manager?Long.MAX_VALUE:1000000-processed,Math.min(ore,Math.min(transport*10L,plant*10L)*seconds));
- ore-=moved;processed=manager?processed+moved:Math.min(1000000,processed+moved);
+ // شبیه سازی محدود به ۲۸۸۰۰ گام؛ نتیجه آفلاین با اجرای ثانیه ای یکسان است.
+ long production=rate(), capacity=Math.min(transport*10L,plant*10L);
+ for(long i=0;i<seconds;i++){
+  long at=start+i*1000;
+  ore=Math.min(1000000,ore+production*(at+1000<=boostUntil?2:1));
+  long moved=Math.min(ore,Math.min(capacity,manager?capacity:1000000-processed));
+  ore-=moved;processed+=moved;
+  if(manager){coins+=processed;totalSold+=processed;processed=0;}
+ }
  last=start+seconds*1000;
- if(manager){coins+=processed;totalSold+=processed;processed=0;}
  }
  public void dig(long now){tick(now);ore=Math.min(1000000,ore+miningYield(now));}
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
