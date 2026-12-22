@@ -50,10 +50,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: core
     env:
-      MINE_KEYSTORE_B64: ${{ secrets.MINE_KEYSTORE_B64 }}
-      MINE_KEYSTORE_PASSWORD: ${{ secrets.MINE_KEYSTORE_PASSWORD }}
-      MINE_KEY_ALIAS: ${{ secrets.MINE_KEY_ALIAS }}
-      MINE_KEY_PASSWORD: ${{ secrets.MINE_KEY_PASSWORD }}
+      MINE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+      MINE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      MINE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      MINE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - name: Check signing configuration
