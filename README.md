@@ -1,4 +1,2 @@
-# Mine Empire Android 0.3.0 Alpha
-نسخه بومی Java Android بدون WebView. برای ساخت، JDK 17 و Android SDK 35 و Gradle 8.9 لازم است. دستور `gradle :app:assembleDebug` و تست `bash scripts/test-core.sh`.
-
-GitHub Actions برای ساخت APK آزمایشی در نظر گرفته شده است. نسخه تجاری و تست دستگاه هنوز تکمیل نشده‌اند.
+# Mine Empire Android v0.4.0 Alpha
+بازی بومی اندروید با Java، استخراج، فرآوری و فروش. JDK 17، Gradle 8.9، SDK 35. اجرای تست: `bash scripts/test-core.sh`. ساخت: `gradle assembleDebug`. نسخه تجاری نیست؛ پرداخت و تست دستگاه باقی مانده است.

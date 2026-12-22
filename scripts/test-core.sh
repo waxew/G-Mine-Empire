@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+output=$(mktemp -d)
+trap 'rm -rf "$output"' EXIT
+javac -encoding UTF-8 -d "$output" app/src/main/java/com/mineempire/game/gameplay/Mine.java tests/MineTest.java
+java -cp "$output" MineTest
