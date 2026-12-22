@@ -6,6 +6,11 @@ public final class Mine {
  public boolean fa=true;
  public int drill=1;
  public int character=0;
+ public int explorationSteps=0, crystals=0, relics=0, craftedTools=0;
+ /** پاداش قطعی اکتشاف؛ بدون خرید شانسی. */
+ public void explore(){if(explorationSteps<20)explorationSteps++;}
+ public boolean claimDiscovery(){if(explorationSteps<20)return false;explorationSteps=0;crystals++;if(crystals%5==0)relics++;return true;}
+ public boolean craftTool(){if(crystals<3||craftedTools>=5)return false;crystals-=3;craftedTools++;return true;}
  public int unlockedCharacters(){return 1|(level>=3?2:0)|(drill>=3?4:0)|(zone>=2?8:0);}
  public boolean selectCharacter(int id){if(id<0||id>3||(unlockedCharacters()&(1<<id))==0)return false;character=id;return true;}
  public static final int MAX_DRILL=10;
@@ -31,7 +36,7 @@ public final class Mine {
  /** گلوگاه ظرفیت اسمی تولید خودکار؛ 0 استخراج، 1 حمل، 2 فرآوری. */
  public int bottleneck(){long r=rate();return r<=transportRate()&&r<=processingRate()?0:transportRate()<=processingRate()?1:2;}
  public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
- public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1)*(character==2?150:character==0?120:100)/100;}
+ public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1)*(character==2?150:character==0?120:100)/100*(100+craftedTools*10)/100;}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
  public long workerCost(){return (long)Math.ceil(60*Math.pow(1.55,workers));}
  public long nextCost(){return zone<lastZone()?PRICES[zone+1]:0;}
@@ -56,7 +61,7 @@ public final class Mine {
  }
  last=start+seconds*1000;
  }
- public void dig(long now){tick(now);ore=Math.min(1000000,ore+miningYield(now));}
+ public void dig(long now){tick(now);explore();ore=Math.min(1000000,ore+miningYield(now));}
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
