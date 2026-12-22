@@ -7,6 +7,15 @@ public final class Mine {
  public int drill=1;
  public int character=0;
  public int discoveries=0;
+ public long eventDay=Long.MIN_VALUE;
+ public int eventProgress=0;
+ public boolean eventClaimed=false;
+ /** چالش روزانه چرخشی، بدون هزینه ورود و بدون خرید اجباری. */
+ public void refreshEvent(long now){long day=Math.floorDiv(now,86400000L);if(day>eventDay){eventDay=day;eventProgress=0;eventClaimed=false;}}
+ public int eventKind(){return (int)Math.floorMod(eventDay,3L);}
+ public int eventTarget(){return eventKind()==0?30:eventKind()==1?3:200;}
+ public void eventAdvance(int kind,long amount){if(!eventClaimed&&eventKind()==kind&&amount>0)eventProgress+=(int)Math.min(eventTarget()-eventProgress,amount);}
+ public boolean claimEvent(long now){refreshEvent(now);if(eventClaimed||eventProgress<eventTarget())return false;eventClaimed=true;gems+=3;crystals+=2;return true;}
  public boolean desertUnlocked=false;
  public int desertWater=10, desertDepth=0, rubies=0, topaz=0, emeralds=0;
  public boolean unlockDesert(){if(desertUnlocked||zone<4||relics<3)return false;desertUnlocked=true;return true;}
@@ -19,7 +28,7 @@ public final class Mine {
  public void explore(){if(explorationSteps<20)explorationSteps++;}
  public boolean claimDiscovery(){return chooseDiscovery(0);}
  /** انتخاب مسیر با پاداش مشخص؛ هر اکتشاف فقط یک بار قابل دریافت است. */
- public boolean chooseDiscovery(int route){if(explorationSteps<20||route<0||route>2)return false;if(route==1&&drill<3)return false;if(route==2&&zone<2)return false;explorationSteps=0;discoveries++;if(route==0){crystals++;}else if(route==1){crystals+=2;}else{relics++;}if(discoveries%5==0)relics++;return true;}
+ public boolean chooseDiscovery(int route){if(explorationSteps<20||route<0||route>2)return false;if(route==1&&drill<3)return false;if(route==2&&zone<2)return false;explorationSteps=0;discoveries++;eventAdvance(1,1);if(route==0){crystals++;}else if(route==1){crystals+=2;}else{relics++;}if(discoveries%5==0)relics++;return true;}
  public boolean craftTool(){if(crystals<3||craftedTools>=5)return false;crystals-=3;craftedTools++;return true;}
  public int unlockedCharacters(){return 1|(level>=3?2:0)|(drill>=3?4:0)|(zone>=2?8:0);}
  public boolean selectCharacter(int id){if(id<0||id>3||(unlockedCharacters()&(1<<id))==0)return false;character=id;return true;}
@@ -37,7 +46,7 @@ public final class Mine {
  public boolean dailyClaimed=false;
  public int claimedGoals=0;
  private static final int[] RATES={1,3,8,16,32},PRICES={0,250,1500,12000,60000};
- public Mine(long now){last=now;Daily.refresh(this,now);}
+ public Mine(long now){last=now;Daily.refresh(this,now);refreshEvent(now);}
  public static int lastZone(){return RATES.length-1;}
  public long drillCost(){return 150L*drill*drill;}
  public void upgradeDrill(long now){tick(now);if(drill<MAX_DRILL&&coins>=drillCost()){coins-=drillCost();drill++;}}
@@ -67,11 +76,11 @@ public final class Mine {
   ore-=moved;transit+=moved;
   long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));
   transit-=refined;processed+=refined;
-  if(manager){coins+=processed;totalSold+=processed;processed=0;}
+  if(manager){coins+=processed;totalSold+=processed;eventAdvance(2,processed);processed=0;}
  }
  last=start+seconds*1000;
  }
- public void dig(long now){tick(now);explore();ore=Math.min(1000000,ore+miningYield(now));}
+ public void dig(long now){tick(now);eventAdvance(0,1);explore();ore=Math.min(1000000,ore+miningYield(now));}
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
