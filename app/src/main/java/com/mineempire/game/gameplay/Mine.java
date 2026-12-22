@@ -6,9 +6,11 @@ public final class Mine {
  public boolean fa=true;
  public boolean manager=false;
  public long totalSold=0;
+ public long dailyDay=Long.MIN_VALUE,dailyStart=0;
+ public boolean dailyClaimed=false;
  public int claimedGoals=0;
  private static final int[] RATES={1,3,8},PRICES={0,250,1500};
- public Mine(long now){last=now;}
+ public Mine(long now){last=now;Daily.refresh(this,now);}
  public long rate(){return (long)workers*level*RATES[zone];}
  public long miningYield(long now){return 5L*level*RATES[zone]*(now<boostUntil?2:1);}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
@@ -18,6 +20,7 @@ public final class Mine {
  public long plantCost(){return 120L*plant*plant;}
  /** سقف تولید آفلاین و محدودیت ظرفیت، مستقل از نرخ فریم. */
  public void tick(long now){
+ Daily.refresh(this,now);
  if(now<last){last=now;boostUntil=0;return;}
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
