@@ -17,9 +17,11 @@ final class MineView extends View {
  private static final int[] SKIN={0xffe6b38a,0xff9d694b,0xfff0c8a4,0xffc58b65};
  private static final int[] HAIR={0xff51352a,0xff292d38,0xffb65a32,0xffd5d9df};
  private static final int[] SHIRT={0xffd99b37,0xff428f9d,0xffa45b49,0xff7763a9};
- MineView(Context context,Mine mine){super(context);this.mine=mine;setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+ MineView(Context context,Mine mine){super(context);this.mine=mine;p.setAntiAlias(true);}
  void hit(){hitAt=SystemClock.uptimeMillis();invalidate();}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)invalidate();}
+ /** تشخیص ناحیه لمس با همان تبدیل مختصات رسم. */
+ int touchRegion(float px,float py){float scale=Math.min(getWidth()/360f,getHeight()/440f);if(scale<=0)return -1;float x=(px-(getWidth()-360*scale)/2)/scale,y=(py-(getHeight()-440*scale)/2)/scale;if(x<0||x>360||y<0||y>440)return -1;if(y>=153){if(x>=188&&x<=308)return 2;if(x>=51&&x<=171)return 1;}return 0;}
  private void rect(Canvas c,float x,float y,float w,float h,int color){p.setColor(color);c.drawRect(x,y,x+w,y+h,p);}
  private void poly(Canvas c,int color,float... xy){path.reset();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);path.close();p.setColor(color);c.drawPath(path,p);}
  private int shade(int color,float f){return Color.rgb((int)(Color.red(color)*f),(int)(Color.green(color)*f),(int)(Color.blue(color)*f));}
@@ -91,7 +93,7 @@ final class MineView extends View {
   if(backdrop==null||cachedZone!=mine.zone||cachedFloors!=mine.floors()||cachedLifts!=mine.elevators||cachedRightFloors!=Math.min(3,1+mine.rightWorkers/3))buildBackdrop();
   c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
   c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
-  c.drawBitmap(backdrop,0,0,p);
+  c.drawBitmap(backdrop,0,0,null);
   for(int side=0;side<2;side++){
    if(side==1&&!mine.rightUnlocked())continue;
    int floors=side==0?mine.floors():Math.min(3,1+mine.rightWorkers/3);
@@ -100,8 +102,8 @@ final class MineView extends View {
    for(int i=0;i<floors;i++){
     float y=215+i*94, origin=side==0?136:224, end=side==0?55:305;
     c.save();if(side==1)c.scale(-1,1,origin,y);
-    character(c,origin,y,(mine.character+i+side)%4,t*5+i);c.restore();
-    if(workers>0||ore>0){
+    if(workers>0||now-hitAt<550)character(c,origin,y,(mine.character+i+side)%4,t*5+i);c.restore();
+    if(ore>0||shaft>0){
      float phase=(t+i*2.7f+side*2)%10f;
      float f=phase<5?phase/5f:(10-phase)/5f;
      float x=origin+(end-origin)*f;
@@ -110,12 +112,13 @@ final class MineView extends View {
     }
    }
    float cycle=(t+side*6)%12f,bottom=215+(floors-1)*94;
+   if(shaft==0&&ore==0)cycle=6;
    float liftY=cycle<6?bottom+(108-bottom)*cycle/6f:108+(bottom-108)*(cycle-6)/6f;
    float lx=side==0?10:312;
    block(c,lx,liftY,34,6,3,0xff8a969d);
    c.save();c.translate(lx+17,liftY);c.scale(.7f,.7f);character(c,0,0,(mine.character+side+1)%4,t*3);c.restore();
    if(cycle<6&&shaft>0)block(c,lx,liftY-13,10,10,3,ORE[mine.zone]);
-   float delivery=(t+6+side*3)%12f, progress=delivery<6?delivery/6f:(12-delivery)/6f;
+   float delivery=(mine.transit>0||mine.processed>0)?(t+6+side*3)%12f:0, progress=delivery<6?delivery/6f:(12-delivery)/6f;
    float surfaceX=side==0?48+progress*85:312-progress*85;
    c.save();c.translate(surfaceX,106);if(side==1)c.scale(-1,1);c.scale(.7f,.7f);
    cart(c,-12,0,delivery<6&&(mine.transit>0||mine.processed>0));character(c,-20,0,(mine.character+2)%4,t*6);c.restore();
@@ -125,6 +128,6 @@ final class MineView extends View {
   }
   if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,154+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
   c.restore();
-  if(isShown()&&hasWindowFocus()&&(mine.workers>0||mine.rightUnlocked()||mine.ore>0||mine.shaft>0||mine.transit>0||mine.processed>0||now-hitAt<550))postInvalidateDelayed(50);
+  if(isShown()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(50);
  }
 }
