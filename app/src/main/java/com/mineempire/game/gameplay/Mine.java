@@ -6,10 +6,13 @@ public final class Mine {
  public boolean fa=true;
  public int drill=1;
  public int character=0;
+ public int discoveries=0;
  public int explorationSteps=0, crystals=0, relics=0, craftedTools=0;
  /** پاداش قطعی اکتشاف؛ بدون خرید شانسی. */
  public void explore(){if(explorationSteps<20)explorationSteps++;}
- public boolean claimDiscovery(){if(explorationSteps<20)return false;explorationSteps=0;crystals++;if(crystals%5==0)relics++;return true;}
+ public boolean claimDiscovery(){return chooseDiscovery(0);}
+ /** انتخاب مسیر با پاداش مشخص؛ هر اکتشاف فقط یک بار قابل دریافت است. */
+ public boolean chooseDiscovery(int route){if(explorationSteps<20||route<0||route>2)return false;if(route==1&&drill<3)return false;if(route==2&&zone<2)return false;explorationSteps=0;discoveries++;if(route==0){crystals++;}else if(route==1){crystals+=2;}else{relics++;}if(discoveries%5==0)relics++;return true;}
  public boolean craftTool(){if(crystals<3||craftedTools>=5)return false;crystals-=3;craftedTools++;return true;}
  public int unlockedCharacters(){return 1|(level>=3?2:0)|(drill>=3?4:0)|(zone>=2?8:0);}
  public boolean selectCharacter(int id){if(id<0||id>3||(unlockedCharacters()&(1<<id))==0)return false;character=id;return true;}
