@@ -24,3 +24,5 @@
 2026-12-22 | Build #42 core 46 checks passed. v0.7.4 adds nominal throughput diagnostics, four permanent achievements, expanded save mask and six regression checks. No price changes; economy balance and device performance remain unverified. CI pending.
 
 2026-12-22 | Build #47 passed 52 checks, Android lint and APK upload. v0.8.0 starts P2: four navigation panels, disabled button styling, dark palette, vector launcher icon. Native UI retained; no new dependencies. Visual/device validation and further graphics pending.
+
+2026-12-22 | Build #52 succeeded, 52 core checks, APK uploaded. v0.8.1 adds zone-specific cached sky gradients, vector excavator and material animation, 20fps target and focus-aware redraw scheduling. Worker sprites capped at four for readability; gameplay worker count unchanged. Device visual and performance measurements pending.
