@@ -38,6 +38,30 @@ public final class BazaarPaymentManager {
    });
   }catch(RuntimeException error){state=State.FAILED;}
  }
+ public interface Result<T>{void success(T value);void failure(Throwable error);}
+ private boolean ready(){return state==State.CONNECTED&&payment!=null;}
+ private <T> boolean requireReady(Result<T> result){if(ready())return true;result.failure(new IllegalStateException("Bazaar not connected"));return false;}
+ /** قیمت قالب بندی شده مستقیما از بازار دریافت می شود. */
+ public void prices(Result<java.util.Map<String,String>> result){
+  if(!requireReady(result))return;
+  final int attempt=generation;
+  payment.getInAppSkuDetails(java.util.Arrays.asList(BazaarCatalog.IDS),callback->{
+   callback.getSkuDetailsSucceed(items->{if(attempt==generation){java.util.Map<String,String> prices=new java.util.HashMap<>();for(ir.cafebazaar.poolakey.entity.SkuDetails item:items)if(BazaarCatalog.gemsFor(item.getSku())>0&&!item.getPrice().isEmpty())prices.put(item.getSku(),item.getPrice());result.success(java.util.Collections.unmodifiableMap(prices));}return Unit.INSTANCE;});
+   callback.getSkuDetailsFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});return Unit.INSTANCE;
+  });
+ }
+ /** خریدهای مصرف نشده؛ این تابع به تنهایی مجوز اعطای پاداش نیست. */
+ public void pending(Result<java.util.List<ir.cafebazaar.poolakey.entity.PurchaseInfo>> result){
+  if(!requireReady(result))return;
+  final int attempt=generation;
+  payment.getPurchasedProducts(callback->{
+   callback.querySucceed(items->{if(attempt==generation){java.util.List<ir.cafebazaar.poolakey.entity.PurchaseInfo> valid=new java.util.ArrayList<>();for(ir.cafebazaar.poolakey.entity.PurchaseInfo item:items)if(eligible(item))valid.add(item);result.success(java.util.Collections.unmodifiableList(valid));}return Unit.INSTANCE;});
+   callback.queryFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});return Unit.INSTANCE;
+  });
+ }
+ private boolean eligible(ir.cafebazaar.poolakey.entity.PurchaseInfo item){
+  return item!=null&&context.getPackageName().equals(item.getPackageName())&&item.getPurchaseState()==ir.cafebazaar.poolakey.entity.PurchaseState.PURCHASED&&BazaarCatalog.gemsFor(item.getProductId())>0&&!item.getPurchaseToken().isEmpty();
+ }
  public void disconnect(){
   generation++;
   Connection old=connection;connection=null;payment=null;
