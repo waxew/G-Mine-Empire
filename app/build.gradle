@@ -1,5 +1,22 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.mineempire.game'; compileSdk 35
  defaultConfig { applicationId 'com.mineempire.game'; minSdk 23; targetSdk 35; versionCode 14; versionName '0.8.1-alpha' }
+ // امضای ثابت برای نسخه های قابل به روزرسانی؛ اطلاعات محرمانه خارج از مخزن.
+ def keyPath = System.getenv('MINE_KEYSTORE_PATH')
+ signingConfigs {
+   if (keyPath) {
+     stable {
+       storeFile file(keyPath)
+       storePassword System.getenv('MINE_KEYSTORE_PASSWORD')
+       keyAlias System.getenv('MINE_KEY_ALIAS')
+       keyPassword System.getenv('MINE_KEY_PASSWORD')
+     }
+   }
+ }
+ buildTypes {
+   release {
+     if (keyPath) signingConfig signingConfigs.stable
+   }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
