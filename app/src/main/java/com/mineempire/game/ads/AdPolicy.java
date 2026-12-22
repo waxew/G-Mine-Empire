@@ -14,7 +14,13 @@ public final class AdPolicy {
 
     public static boolean canShowInterstitial(boolean vip, boolean firstLaunch,
             boolean shownThisSession, int dailyCount, long now, long lastShown) {
-        return ADS_ENABLED && INTERSTITIAL_ENABLED && !vip && !firstLaunch
+        return ADS_ENABLED && eligibleInterstitial(vip, firstLaunch, shownThisSession, dailyCount, now, lastShown);
+    }
+
+    /** قواعد مستقل از SDK برای آزمون و کنترل نمایش. */
+    public static boolean eligibleInterstitial(boolean vip, boolean firstLaunch,
+            boolean shownThisSession, int dailyCount, long now, long lastShown) {
+        return INTERSTITIAL_ENABLED && !vip && !firstLaunch
                 && !shownThisSession && dailyCount >= 0
                 && dailyCount < INTERSTITIAL_DAILY_LIMIT
                 && now >= 0 && lastShown >= 0 && now >= lastShown
@@ -22,7 +28,11 @@ public final class AdPolicy {
     }
 
     public static boolean canRequestReward(int dailyCount) {
-        return ADS_ENABLED && REWARDED_ENABLED && dailyCount >= 0
+        return ADS_ENABLED && eligibleReward(dailyCount);
+    }
+
+    public static boolean eligibleReward(int dailyCount) {
+        return REWARDED_ENABLED && dailyCount >= 0
                 && dailyCount < REWARDED_DAILY_LIMIT;
     }
 }
