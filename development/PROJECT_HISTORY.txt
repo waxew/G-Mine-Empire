@@ -50,3 +50,5 @@
 2026-12-22 | Build #109 v0.9.1 succeeded. v0.9.2 adds GameAudio with synthesized mining, action and reward tones, throttled dig feedback, system haptics, independent persistent toggles and lifecycle release. No external audio assets, soundtrack or device audio testing. CI pending.
 
 2026-12-22 | v0.9.3 adds BazaarCatalog and disabled paid pack UI, five catalog assertions and core test compilation. No SDK, transaction verification, real prices or purchase execution yet. CI pending.
+
+2026-12-22 | Poolakey 2.3.0 dependency and AndroidX enabled; run #121 failed due to missing AndroidX, run #122 succeeded. Inspected official tagged SDK source for Payment, PaymentConfiguration, SecurityCheck and ConnectionCallback. Added isolated BazaarPaymentManager connection lifecycle with RSA configuration and stale callback guard. Not wired to Activity; no key, purchase, price query, durable ledger or server verification yet. New compilation pending.
