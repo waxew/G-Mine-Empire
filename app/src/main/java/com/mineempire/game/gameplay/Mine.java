@@ -7,6 +7,13 @@ public final class Mine {
  public int drill=1;
  public int character=0;
  public int discoveries=0;
+ public boolean desertUnlocked=false;
+ public int desertWater=10, desertDepth=0, rubies=0, topaz=0, emeralds=0;
+ public boolean unlockDesert(){if(desertUnlocked||zone<4||relics<3)return false;desertUnlocked=true;return true;}
+ /** مسیرهای صحرا هزینه و پاداش متفاوت دارند؛ آب با سکه قابل تامین است. */
+ public boolean desertExpedition(int route){if(!desertUnlocked||route<0||route>2)return false;int cost=route+2;if(desertWater<cost)return false;if(route==2&&desertDepth<3)return false;desertWater-=cost;desertDepth++;if(route==0)rubies++;else if(route==1)topaz+=2;else emeralds++;return true;}
+ public boolean refillDesert(){if(!desertUnlocked||desertWater>=10||coins<100)return false;coins-=100;desertWater=10;return true;}
+ public boolean tradeDesert(){if(!desertUnlocked||rubies<1||topaz<2||emeralds<1)return false;rubies--;topaz-=2;emeralds--;coins+=5000;return true;}
  public int explorationSteps=0, crystals=0, relics=0, craftedTools=0;
  /** پاداش قطعی اکتشاف؛ بدون خرید شانسی. */
  public void explore(){if(explorationSteps<20)explorationSteps++;}
