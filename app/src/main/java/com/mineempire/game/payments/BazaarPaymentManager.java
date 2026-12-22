@@ -62,6 +62,30 @@ public final class BazaarPaymentManager {
  private boolean eligible(ir.cafebazaar.poolakey.entity.PurchaseInfo item){
   return item!=null&&context.getPackageName().equals(item.getPackageName())&&item.getPurchaseState()==ir.cafebazaar.poolakey.entity.PurchaseState.PURCHASED&&BazaarCatalog.gemsFor(item.getProductId())>0&&!item.getPurchaseToken().isEmpty();
  }
+ /** آغاز خرید فقط پس از فعال سازی تجاری و دریافت قیمت معتبر. */
+ public void purchase(androidx.activity.result.ActivityResultRegistry registry,String sku,Result<ir.cafebazaar.poolakey.entity.PurchaseInfo> result){
+  if(!BazaarCatalog.purchasesEnabled()||BazaarCatalog.gemsFor(sku)<=0){result.failure(new IllegalStateException("Purchases disabled"));return;}
+  if(!requireReady(result))return;
+  final int attempt=generation;
+  payment.purchaseProduct(registry,new ir.cafebazaar.poolakey.request.PurchaseRequest(sku,null,null),callback->{
+   callback.purchaseSucceed(item->{if(attempt==generation){if(eligible(item)&&sku.equals(item.getProductId()))result.success(item);else result.failure(new SecurityException("Unexpected purchase"));}return Unit.INSTANCE;});
+   callback.purchaseCanceled(()->{if(attempt==generation)result.failure(new java.util.concurrent.CancellationException("Purchase canceled"));return Unit.INSTANCE;});
+   callback.purchaseFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});
+   callback.failedToBeginFlow(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});
+   return Unit.INSTANCE;
+  });
+ }
+ /** مصرف فقط پس از ثبت پایدار پاداش؛ اعتبارسنجی مستقل بر عهده فراخواننده است. */
+ public void consumeGranted(ir.cafebazaar.poolakey.entity.PurchaseInfo item,com.mineempire.game.core.SaveStore.GrantResult grant,Result<Boolean> result){
+  if(!eligible(item)||(grant!=com.mineempire.game.core.SaveStore.GrantResult.GRANTED&&grant!=com.mineempire.game.core.SaveStore.GrantResult.ALREADY_GRANTED)){result.failure(new SecurityException("Purchase not durably granted"));return;}
+  if(!requireReady(result))return;
+  final int attempt=generation;
+  payment.consumeProduct(item.getPurchaseToken(),callback->{
+   callback.consumeSucceed(()->{if(attempt==generation)result.success(true);return Unit.INSTANCE;});
+   callback.consumeFailed(error->{if(attempt==generation)result.failure(error);return Unit.INSTANCE;});
+   return Unit.INSTANCE;
+  });
+ }
  public void disconnect(){
   generation++;
   Connection old=connection;connection=null;payment=null;
