@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.mineempire.game'; compileSdk 35
- defaultConfig { applicationId 'com.mineempire.game'; minSdk 23; targetSdk 35; versionCode 26; versionName '0.9.3-alpha' }
+ defaultConfig { applicationId 'com.mineempire.game'; minSdk 23; targetSdk 35; versionCode 26; versionName '0.9.3-alpha'; manifestPlaceholders = [TapsellMediationAppKey: (System.getenv('TAPSELL_APP_ID') ?: '')] }
  // امضای ثابت برای نسخه های قابل به روزرسانی؛ اطلاعات محرمانه خارج از مخزن.
  def keyPath = System.getenv('MINE_KEYSTORE_PATH')
  signingConfigs {
@@ -24,6 +24,8 @@ android { namespace 'com.mineempire.game'; compileSdk 35
 // اتصال آزمایشی SDK؛ نمایش تبلیغات تا اعتبارسنجی App ID خاموش است.
 dependencies {
     implementation 'com.github.cafebazaar.Poolakey:poolakey:2.3.0'
-    implementation 'ir.tapsell:tapsell:1.4.0'
-    implementation 'ir.tapsell.mediation.adapter:legacy:1.4.0'
+    if (System.getenv('TAPSELL_APP_ID') ==~ /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/) {
+        implementation 'ir.tapsell:tapsell:1.4.0'
+        implementation 'ir.tapsell.mediation.adapter:legacy:1.4.0'
+    }
 }
