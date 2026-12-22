@@ -42,3 +42,5 @@
 2026-12-22 | Build #85 v0.8.7 succeeded. v0.8.8 adds three selectable expedition routes with deterministic rewards, drill/zone gates, persistent discovery count, duplicate protection, bilingual dialogs and five new assertions. Every fifth discovery grants a relic independently of crystal spending. Still a menu-based prototype, no spatial cave gameplay. CI pending.
 
 2026-12-22 | Build #91 v0.8.8 succeeded. v0.8.9 adds desert unlock, water resource, three routes, gemstone collection and set trading, separate UI and persistent fields. Nine model assertions added. Initial costs/rewards unbalanced; no dedicated desert art or spatial movement yet. CI pending.
+
+2026-12-22 | v0.9.0 rotating UTC daily events for digs, expeditions and sales; progress and one-time rewards persisted, seven assertions authored. Previous build #98 passed 76 checks. Events are objective-based, no meteor animation or distinct event map yet. Offline sales count toward resume day; clock forward manipulation not secured. CI pending.
