@@ -83,7 +83,7 @@ final class MineView extends View {
   c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
   c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
   c.drawBitmap(backdrop,0,0,p);
-  int crews=Math.min(3,mine.workers);
+  int crews=mine.workers>0?mine.floors():0;
   character(c,85,215,mine.character,t*5);
   for(int i=0;i<crews;i++){
    float y=215+i*94;
@@ -93,7 +93,7 @@ final class MineView extends View {
    float phase=(t+i*2.7f)%10f;
    float f=phase<5?phase/5f:(10-phase)/5f;
    float x=origin+(174-origin)*f-15;
-   cart(c,x,y-3,phase<5);
+   cart(c,x,y-3,phase<5&&mine.ore>0);
   }
   if(crews>0){
    // کارگر مستقل بالابر، بار را از شفت به سطح منتقل می کند.
@@ -102,12 +102,13 @@ final class MineView extends View {
    float liftY=cycle<6?bottom+(108-bottom)*cycle/6f:108+(bottom-108)*(cycle-6)/6f;
    block(c,158,liftY,35,6,5,0xff8a969d);
    character(c,178,liftY, (mine.character+1)%4,t*3);
-   if(cycle<6)block(c,160,liftY-13,12,10,4,ORE[mine.zone]);
+   if(cycle<6&&mine.shaft>0)block(c,160,liftY-13,12,10,4,ORE[mine.zone]);
+   if(mine.elevators==2){float second=bottom+108-liftY;block(c,195,second,28,6,5,0xff8a969d);character(c,207,second,(mine.character+3)%4,t*3);if(cycle>=6&&mine.shaft>0)block(c,196,second-13,10,10,4,ORE[mine.zone]);}
    // انتقال دهنده سطحی: مسیر یک طرفه بار تا بازار و بازگشت خالی.
    float delivery=(t+6)%12f;
    float progress=delivery<6?delivery/6f:(12-delivery)/6f;
    float surfaceX=191+progress*111;
-   cart(c,surfaceX-12,106,delivery<6);
+   cart(c,surfaceX-12,106,delivery<6&&(mine.transit>0||mine.processed>0));
    character(c,surfaceX-20,106,(mine.character+2)%4,t*6);
   }
   if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,85+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
