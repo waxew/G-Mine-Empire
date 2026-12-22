@@ -10,7 +10,7 @@ public final class Mine {
  private static final int[] RATES={1,3,8},PRICES={0,250,1500};
  public Mine(long now){last=now;}
  public long rate(){return (long)workers*level*RATES[zone];}
- public long yield(long now){return 5L*level*RATES[zone]*(now<boostUntil?2:1);}
+ public long miningYield(long now){return 5L*level*RATES[zone]*(now<boostUntil?2:1);}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
  public long workerCost(){return (long)Math.ceil(60*Math.pow(1.55,workers));}
  public long nextCost(){return zone<2?PRICES[zone+1]:0;}
@@ -28,7 +28,7 @@ public final class Mine {
  last=start+seconds*1000;
  if(manager){coins+=processed;totalSold+=processed;processed=0;}
  }
- public void dig(long now){tick(now);ore=Math.min(1000000,ore+yield(now));}
+ public void dig(long now){tick(now);ore=Math.min(1000000,ore+miningYield(now));}
  public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
