@@ -30,3 +30,5 @@
 2026-12-22 | User deferred signing setup and requested remaining development. v0.8.2 adds native progress bars for daily and permanent goals and temporary coin/gem reward feedback. Stable signing infrastructure retained; secrets and update installation tests pending. UI/device tests and CI pending.
 
 2026-12-22 | User rejected amateur visuals, clutter and weak engagement. v0.8.3 begins UX reset: fixed bottom navigation, weighted mine viewport, separate scrollable secondary pages, language moved into settings, compact resource header and diagnostics moved to equipment. Art redesign and engaging gameplay remain pending; no claim of device validation.
+
+2026-12-22 | User requested Minecraft-inspired original voxel direction, distinct characters and approximate graphics now. v0.8.4 replaces mine scene with cached block cutaway, four visual worker variants, three floors, rail cart and block particles; documents eight-character and six-world roadmap. No external assets. Gameplay abilities, world expansion, device validation and CI pending.
