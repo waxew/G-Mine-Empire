@@ -63,7 +63,7 @@ public final class Mine {
  public long plantCost(){return 120L*plant*plant;}
  /** سقف تولید آفلاین و محدودیت ظرفیت، مستقل از نرخ فریم. */
  public void tick(long now){
- Daily.refresh(this,now);
+ Daily.refresh(this,now);refreshEvent(now);
  if(now<last){last=now;boostUntil=0;return;}
  long start=Math.max(last,now-28800000L), seconds=(now-start)/1000;
  if(seconds==0)return;
@@ -81,7 +81,7 @@ public final class Mine {
  last=start+seconds*1000;
  }
  public void dig(long now){tick(now);eventAdvance(0,1);explore();ore=Math.min(1000000,ore+miningYield(now));}
- public void sell(long now){tick(now);coins+=processed;totalSold+=processed;processed=0;}
+ public void sell(long now){tick(now);coins+=processed;totalSold+=processed;eventAdvance(2,processed);processed=0;}
  public void upgrade(long now){tick(now);if(level<30&&coins>=upgradeCost()){coins-=upgradeCost();level++;}}
  public void hire(long now){tick(now);if(workers<20&&coins>=workerCost()){coins-=workerCost();workers++;}}
  public void unlock(long now){tick(now);if(zone<lastZone()&&coins>=nextCost()){coins-=nextCost();zone++;gems+=5;}}
