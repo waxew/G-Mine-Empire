@@ -23,8 +23,9 @@ final class MineView extends View {
    case android.view.MotionEvent.ACTION_CANCEL:return true;
   }return true;
  }
- private java.util.function.IntConsumer listener;
- void onRegion(java.util.function.IntConsumer l){listener=l;}
+ interface RegionListener {void accept(int region);}
+ private RegionListener listener;
+ void onRegion(RegionListener l){listener=l;}
  @Override public boolean performClick(){super.performClick();return true;}
  private long hitAt=-1000;
  private static final int[] ORE={0xffdb8950,0xffc9e0ee,0xffffce4d,0xffc3a9ed,0xff58e4ed};
@@ -153,6 +154,6 @@ final class MineView extends View {
    p.setColor(0xffe6d6bc);p.setTextSize(12);c.drawText("Stock "+f.stock(),195,y+47,p);c.drawText("UPGRADE  /  HIRE",195,y+69,p);
   }
   c.restore();
-  if(isShown()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(50);
+  if(isShown()&&getWindowVisibility()==VISIBLE)postInvalidateOnAnimation();
  }
 }
