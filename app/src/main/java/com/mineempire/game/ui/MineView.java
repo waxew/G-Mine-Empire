@@ -37,7 +37,7 @@ final class MineView extends View {
  void hit(){hitAt=SystemClock.uptimeMillis();invalidate();}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)invalidate();}
  /** تشخیص ناحیه لمس با همان تبدیل مختصات رسم. */
- int touchRegion(float px,float py){float scale=viewScale();if(scale<=0)return -1;float x=px/scale,y=py/scale+scroll;if(y>=440){int i=(int)((y-440)/94);return x>=8&&x<=352&&i<=mine.extraFloorCount()&&i<9?10+i:-1;}if(y>=153){if(x>=188&&x<=308)return 2;if(x>=51&&x<=171)return 1;}return 0;}
+ int touchRegion(float px,float py){float scale=viewScale();if(scale<=0)return -1;float x=px/scale,y=py/scale+scroll;if(y>=440){int i=(int)((y-440)/94);if(x<8||x>352||i>mine.extraFloorCount()||i>=9)return -1;if(i==mine.extraFloorCount())return 10+i;return x>=195? (y-(440+i*94)<52?30+i:50+i):10+i;}if(y>=153){if(x>=188&&x<=308)return 2;if(x>=51&&x<=171)return 1;}return 0;}
  private void rect(Canvas c,float x,float y,float w,float h,int color){p.setColor(color);c.drawRect(x,y,x+w,y+h,p);}
  private void poly(Canvas c,int color,float... xy){path.reset();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);path.close();p.setColor(color);c.drawPath(path,p);}
  private int shade(int color,float f){return Color.rgb((int)(Color.red(color)*f),(int)(Color.green(color)*f),(int)(Color.blue(color)*f));}
@@ -151,7 +151,7 @@ final class MineView extends View {
    c.drawText("L"+(i+2)+"   Lv "+f.level()+"   x"+f.workers(),20,y+23,p);
    character(c,145,y+77,i%4,t*5000/f.cycleMillis()*5);
    rect(c,20,y+68,90,7,0xff48555a);rect(c,20,y+68,90f*f.elapsed()/f.cycleMillis(),7,0xffe6b94f);
-   p.setColor(0xffe6d6bc);p.setTextSize(12);c.drawText("Stock "+f.stock(),195,y+47,p);c.drawText("UPGRADE  /  HIRE",195,y+69,p);
+   p.setColor(0xffe6d6bc);p.setTextSize(12);c.drawText("Stock "+f.stock(),20,y+44,p);rect(c,195,y+8,150,40,0xff435345);rect(c,195,y+53,150,30,0xff435345);p.setColor(0xffffdf91);c.drawText((mine.fa?"ارتقا ":"Upgrade ")+f.upgradeCost(),202,y+32,p);c.drawText((mine.fa?"استخدام ":"Hire ")+f.hireCost(),202,y+73,p);
   }
   c.restore();
   if(isShown()&&getWindowVisibility()==VISIBLE)postInvalidateOnAnimation();
