@@ -79,7 +79,8 @@ public final class Mine {
  public long transportRate(){return transport*10L*(logisticsManager?2:1)*(character==1?125:100)/100;}
  public long processingRate(){return plant*10L*(logisticsManager?2:1)*(processingManager?2:1)*(character==3?125:100)/100;}
  /** گلوگاه ظرفیت اسمی تولید خودکار؛ 0 استخراج، 1 حمل، 2 فرآوری. */
- public int bottleneck(){long left=rate(), right=rightRate(), capacity=transportRate();long delivered=Math.min(left,capacity)+Math.min(right,capacity);if(processingRate()<delivered)return 2;if(left>capacity||right>capacity)return 1;return 0;}
+ public long totalLeftRate(){long milli=rate()*1000;for(MiningFloor f:extraFloors){if(f==null)break;milli+=f.payload()*f.workers()*1000000/f.cycleMillis();}return (milli+999)/1000;}
+ public int bottleneck(){long left=totalLeftRate(), right=rightRate(), capacity=transportRate();long delivered=Math.min(left,capacity)+Math.min(right,capacity);if(processingRate()<delivered)return 2;if(left>capacity||right>capacity)return 1;return 0;}
  public long rate(){return (long)workers*level*RATES[zone]*(extractionManager?2:1);}
  public long miningYield(long now){return 5L*level*RATES[zone]*drill*(now<boostUntil?2:1)*(character==2?150:character==0?120:100)/100*(100+craftedTools*10)/100;}
  public long upgradeCost(){return (long)Math.ceil(40*Math.pow(1.55,level-1));}
@@ -102,9 +103,17 @@ public final class Mine {
    long sold=Math.min(processed,plantCapacity*(manager?2:1));processed-=sold;coins+=sold;totalSold+=sold;eventAdvance(2,sold);
    long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));transit-=refined;processed+=refined;
    long lifted=Math.min(shaft,Math.min(transportCapacity,1000000-transit));shaft-=lifted;transit+=lifted;
-   long hauled=Math.min(ore,Math.min(transportCapacity,1000000-shaft));ore-=hauled;shaft+=hauled;
-   long remaining=transportCapacity-hauled;
-   for(MiningFloor f:extraFloors){if(f==null)break;f.advance(1000);long cargo=f.collect(Math.min(remaining,1000000-shaft));shaft+=cargo;remaining-=cargo;}
+   // گردش اولویت بارگیری بین طبقات برای جلوگیری از گرسنگی صف.
+   int count=extraFloorCount()+1;
+   for(MiningFloor f:extraFloors){if(f==null)break;f.advance(1000);}
+   long remaining=Math.min(transportCapacity,1000000-shaft);
+   int first=(int)(((at/1000)%count+count)%count);
+   for(int j=0;j<count&&remaining>0;j++){
+    int index=(first+j)%count;long cargo;
+    if(index==0){cargo=Math.min(ore,remaining);ore-=cargo;}
+    else cargo=extraFloors[index-1].collect(remaining);
+    shaft+=cargo;remaining-=cargo;
+   }
    if(rightUnlocked()){
     long halfUnits=rightRateTwice()*(at+1000<=boostUntil?2:1)+rightHalfCarry;
     rightOre=Math.min(1000000,rightOre+halfUnits/2);rightHalfCarry=(int)(halfUnits%2);
