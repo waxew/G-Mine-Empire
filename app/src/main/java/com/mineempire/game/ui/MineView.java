@@ -11,6 +11,21 @@ final class MineView extends View {
  private final Path path=new Path();
  private Bitmap backdrop;
  private int cachedZone=-1,cachedFloors=-1,cachedLifts=-1,cachedRightFloors=-1;
+ private float scroll=0,downY=0,lastY=0;private boolean dragged;
+ private int worldHeight(){return 440+94*Math.min(9,mine.extraFloorCount()+1);}
+ private float viewScale(){return getWidth()/360f;}
+ @Override public boolean onTouchEvent(android.view.MotionEvent e){
+  float scale=viewScale();if(scale<=0)return false;
+  switch(e.getActionMasked()){
+   case android.view.MotionEvent.ACTION_DOWN:downY=lastY=e.getY();dragged=false;return true;
+   case android.view.MotionEvent.ACTION_MOVE:if(Math.abs(e.getY()-downY)>8)dragged=true;if(dragged){scroll=Math.max(0,Math.min(Math.max(0,worldHeight()-getHeight()/scale),scroll+(lastY-e.getY())/scale));invalidate();}lastY=e.getY();return true;
+   case android.view.MotionEvent.ACTION_UP:if(!dragged){performClick();if(listener!=null)listener.accept(touchRegion(e.getX(),e.getY()));}return true;
+   case android.view.MotionEvent.ACTION_CANCEL:return true;
+  }return true;
+ }
+ private java.util.function.IntConsumer listener;
+ void onRegion(java.util.function.IntConsumer l){listener=l;}
+ @Override public boolean performClick(){super.performClick();return true;}
  private long hitAt=-1000;
  private static final int[] ORE={0xffdb8950,0xffc9e0ee,0xffffce4d,0xffc3a9ed,0xff58e4ed};
  private static final int[] GROUND={0xff64884b,0xff7897a4,0xffb49a54,0xff786b9c,0xff438b91};
@@ -21,7 +36,7 @@ final class MineView extends View {
  void hit(){hitAt=SystemClock.uptimeMillis();invalidate();}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)invalidate();}
  /** تشخیص ناحیه لمس با همان تبدیل مختصات رسم. */
- int touchRegion(float px,float py){float scale=Math.min(getWidth()/360f,getHeight()/440f);if(scale<=0)return -1;float x=(px-(getWidth()-360*scale)/2)/scale,y=(py-(getHeight()-440*scale)/2)/scale;if(x<0||x>360||y<0||y>440)return -1;if(y>=153){if(x>=188&&x<=308)return 2;if(x>=51&&x<=171)return 1;}return 0;}
+ int touchRegion(float px,float py){float scale=viewScale();if(scale<=0)return -1;float x=px/scale,y=py/scale+scroll;if(y>=440){int i=(int)((y-440)/94);return x>=8&&x<=352&&i<=mine.extraFloorCount()&&i<9?10+i:-1;}if(y>=153){if(x>=188&&x<=308)return 2;if(x>=51&&x<=171)return 1;}return 0;}
  private void rect(Canvas c,float x,float y,float w,float h,int color){p.setColor(color);c.drawRect(x,y,x+w,y+h,p);}
  private void poly(Canvas c,int color,float... xy){path.reset();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);path.close();p.setColor(color);c.drawPath(path,p);}
  private int shade(int color,float f){return Color.rgb((int)(Color.red(color)*f),(int)(Color.green(color)*f),(int)(Color.blue(color)*f));}
@@ -91,8 +106,8 @@ final class MineView extends View {
  @Override protected void onDraw(Canvas c){
   super.onDraw(c);long now=SystemClock.uptimeMillis();float t=(now%60000)/1000f;
   if(backdrop==null||cachedZone!=mine.zone||cachedFloors!=mine.floors()||cachedLifts!=mine.elevators||cachedRightFloors!=Math.min(3,1+mine.rightWorkers/3))buildBackdrop();
-  c.save();float scale=Math.min(getWidth()/360f,getHeight()/440f);
-  c.translate((getWidth()-360*scale)/2,(getHeight()-440*scale)/2);c.scale(scale,scale);
+  c.save();float scale=viewScale();if(scale<=0){c.restore();return;}
+  c.scale(scale,scale);c.translate(0,-scroll);
   c.drawBitmap(backdrop,0,0,null);
   for(int side=0;side<2;side++){
    if(side==1&&!mine.rightUnlocked())continue;
@@ -127,6 +142,16 @@ final class MineView extends View {
    rect(c,190,166,116,40,0xdd24232d);p.setColor(0xffffd477);p.setTextSize(10);c.drawText(mine.fa?"جناح راست":"RIGHT WING",198,180,p);c.drawText("6250",198,196,p);
   }
   if(now-hitAt<550){float f=(now-hitAt)/550f;for(int i=0;i<8;i++){double a=i*Math.PI/4;rect(c,154+(float)Math.cos(a)*f*35,180+(float)Math.sin(a)*f*30,5*(1-f),5*(1-f),ORE[mine.zone]);}}
+  for(int i=0;i<Math.min(9,mine.extraFloorCount()+1);i++){
+   int y=440+i*94;rect(c,0,y,360,94,0xff302a30);rect(c,8,y+5,344,84,0xff202f35);
+   com.mineempire.game.gameplay.MiningFloor f=mine.extraFloor(i);
+   p.setColor(0xffffd477);p.setTextSize(15);
+   if(f==null){c.drawText((mine.fa?"آزادسازی طبقه ":"Unlock floor ")+(i+2)+" | "+mine.floorUnlockCost(),22,y+48,p);continue;}
+   c.drawText("L"+(i+2)+"   Lv "+f.level()+"   x"+f.workers(),20,y+23,p);
+   character(c,145,y+77,i%4,t*5000/f.cycleMillis()*5);
+   rect(c,20,y+68,90,7,0xff48555a);rect(c,20,y+68,90f*f.elapsed()/f.cycleMillis(),7,0xffe6b94f);
+   p.setColor(0xffe6d6bc);p.setTextSize(12);c.drawText("Stock "+f.stock(),195,y+47,p);c.drawText("UPGRADE  /  HIRE",195,y+69,p);
+  }
   c.restore();
   if(isShown()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(50);
  }
