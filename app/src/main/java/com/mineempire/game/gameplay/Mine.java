@@ -48,6 +48,14 @@ public final class Mine {
  public boolean hireRight(long now){tick(now);if(!rightUnlocked()||rightWorkers>=20||coins<rightWorkerCost())return false;coins-=rightWorkerCost();rightWorkers++;return true;}
  public long rightLevelCost(){return (long)Math.ceil(100*Math.pow(1.55,rightLevel-1));}
  public boolean upgradeRight(long now){tick(now);if(!rightUnlocked()||rightLevel>=30||coins<rightLevelCost())return false;coins-=rightLevelCost();rightLevel++;return true;}
+ private final MiningFloor[] extraFloors=new MiningFloor[9];
+ public int extraFloorCount(){int n=0;for(MiningFloor f:extraFloors)if(f!=null)n++;return n;}
+ public MiningFloor extraFloor(int index){return index>=0&&index<extraFloors.length?extraFloors[index]:null;}
+ public long floorUnlockCost(){return 500L*(extraFloorCount()+1)*(extraFloorCount()+1);}
+ public boolean unlockFloor(long now){tick(now);int n=extraFloorCount();long cost=floorUnlockCost();if(n>=extraFloors.length||coins<cost)return false;coins-=cost;extraFloors[n]=new MiningFloor();return true;}
+ public boolean upgradeFloor(int index,long now){tick(now);MiningFloor f=extraFloor(index);if(f==null)return false;long cost=f.upgradeCost();if(!f.upgrade(coins))return false;coins-=cost;return true;}
+ public boolean hireFloor(int index,long now){tick(now);MiningFloor f=extraFloor(index);if(f==null)return false;long cost=f.hireCost();if(!f.hire(coins))return false;coins-=cost;return true;}
+ public void restoreFloor(int index,int level,int workers,long stock,long elapsed){if(index>=0&&index<extraFloors.length&&(index==0||extraFloors[index-1]!=null))extraFloors[index]=MiningFloor.restore(level,workers,stock,elapsed);}
  public int floors(){return Math.min(3,1+workers/3);}
  public long elevatorRate(){return elevators*transportRate();}
  public boolean buyElevator(long now){tick(now);if(elevators>=2||coins<RIGHT_UNLOCK_COST)return false;coins-=RIGHT_UNLOCK_COST;elevators++;return true;}
@@ -95,6 +103,8 @@ public final class Mine {
    long refined=Math.min(transit,Math.min(plantCapacity,1000000-processed));transit-=refined;processed+=refined;
    long lifted=Math.min(shaft,Math.min(transportCapacity,1000000-transit));shaft-=lifted;transit+=lifted;
    long hauled=Math.min(ore,Math.min(transportCapacity,1000000-shaft));ore-=hauled;shaft+=hauled;
+   long remaining=transportCapacity-hauled;
+   for(MiningFloor f:extraFloors){if(f==null)break;f.advance(1000);long cargo=f.collect(Math.min(remaining,1000000-shaft));shaft+=cargo;remaining-=cargo;}
    if(rightUnlocked()){
     long halfUnits=rightRateTwice()*(at+1000<=boostUntil?2:1)+rightHalfCarry;
     rightOre=Math.min(1000000,rightOre+halfUnits/2);rightHalfCarry=(int)(halfUnits%2);
